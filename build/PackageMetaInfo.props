@@ -1,0 +1,29 @@
+<Project>
+    <PropertyGroup>
+        <IsPackable>true</IsPackable>
+        <Version>$(ArcVersion)</Version>
+        <PackageId>$(MSBuildProjectName)</PackageId>
+        <Authors>Qinware</Authors>
+        <PackageTags>AtomUI;Avalonia;Arc UI;design language</PackageTags>
+        <RepositoryType>git</RepositoryType>
+        <RepositoryUrl>https://github.com/AtomUI/AtomUI.DesignLanguages.Arc</RepositoryUrl>
+        <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
+        <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);CS1591</NoWarn>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="$(MSBuildThisFileDirectory)../README.md" Visible="false" Pack="true" PackagePath="README.md" />
+        <None Include="$(MSBuildThisFileDirectory)../LICENSE" Visible="false" Pack="true" PackagePath="/" />
+    </ItemGroup>
+    <!-- Keep the Arc value packages paired with the same language and token schema. -->
+    <Target Name="PinArcPackageDependencies" AfterTargets="_GetProjectReferenceVersions">
+        <ItemGroup>
+            <_ProjectReferencesWithVersions Update="@(_ProjectReferencesWithVersions)"
+                                            Condition="'%(_ProjectReferencesWithVersions.ProjectVersion)' == '$(ArcVersion)'">
+                <ProjectVersion>[$(ArcVersion)]</ProjectVersion>
+            </_ProjectReferencesWithVersions>
+        </ItemGroup>
+    </Target>
+</Project>

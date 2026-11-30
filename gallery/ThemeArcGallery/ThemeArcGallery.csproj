@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="../../build/Output.App.props" />
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="../../src/AtomUI.Desktop.Controls.ColorPicker.Themes.Arc/AtomUI.Desktop.Controls.ColorPicker.Themes.Arc.csproj" />
+        <ProjectReference Include="../../src/AtomUI.Desktop.Controls.DataGrid.Themes.Arc/AtomUI.Desktop.Controls.DataGrid.Themes.Arc.csproj" />
+        <PackageReference Include="AtomUI.Fonts.Inter" />
+    </ItemGroup>
+</Project>

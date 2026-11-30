@@ -1,0 +1,19 @@
+<Project>
+    <PropertyGroup>
+        <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageVersion Include="AtomUI.Fonts.Inter" Version="[$(AtomUIVersion)]" />
+        <PackageVersion Include="AtomUI.Core" Version="[$(AtomUIVersion)]" />
+        <PackageVersion Include="AtomUI.Controls" Version="[$(AtomUIVersion)]" />
+        <PackageVersion Include="AtomUI.Desktop.Controls" Version="[$(AtomUIVersion)]" />
+        <PackageVersion Include="AtomUI.Desktop.Controls.ColorPicker" Version="[$(AtomUIVersion)]" />
+        <PackageVersion Include="AtomUI.Desktop.Controls.DataGrid" Version="[$(AtomUIVersion)]" />
+        <PackageVersion Include="AtomUI.Generator" Version="[$(AtomUIVersion)]" />
+        <PackageVersion Include="Avalonia.Desktop" Version="[$(AvaloniaVersion)]" />
+        <PackageVersion Include="Avalonia.Headless" Version="[$(AvaloniaVersion)]" />
+        <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.3.0" />
+        <PackageVersion Include="xunit.v3" Version="3.2.2" />
+        <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+    </ItemGroup>
+</Project>

@@ -1,0 +1,12 @@
+.artifacts/
+/.nuget/packages/
+**/.nuget/NuGet/
+/.local/share/NuGet/Migrations/
+/Library/Application Support/Microsoft/DeveloperTools/deviceid
+**/bin/
+**/obj/
+**/GeneratedFiles/
+TestResults/
+.vs/
+.idea/
+.DS_Store

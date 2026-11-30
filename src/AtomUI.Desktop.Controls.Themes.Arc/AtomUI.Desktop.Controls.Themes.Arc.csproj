@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="../../build/PackageMetaInfo.props" />
+    <PropertyGroup>
+        <TargetFrameworks>$(ArcTargetFrameworks)</TargetFrameworks>
+        <Description>Arc UI values for AtomUI desktop controls.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="AtomUI.Desktop.Controls" />
+        <PackageReference Include="AtomUI.Generator" PrivateAssets="all" />
+        <ProjectReference Include="../AtomUI.Controls.Themes.Arc/AtomUI.Controls.Themes.Arc.csproj" />
+    </ItemGroup>
+</Project>

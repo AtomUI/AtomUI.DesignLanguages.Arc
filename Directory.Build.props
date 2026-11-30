@@ -1,0 +1,5 @@
+<Project>
+    <Import Project="build/Common.props" />
+    <Import Project="build/Version.props" />
+    <Import Project="build/Output.props" />
+</Project>

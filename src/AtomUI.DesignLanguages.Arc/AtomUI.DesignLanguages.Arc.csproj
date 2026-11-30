@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="../../build/PackageMetaInfo.props" />
+    <PropertyGroup>
+        <TargetFrameworks>$(ArcTargetFrameworks)</TargetFrameworks>
+        <Description>Arc UI design language and global theme tokens.</Description>
+        <AtomUIRegistrationPackageId>$(AssemblyName)</AtomUIRegistrationPackageId>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="AtomUI.Core" />
+        <PackageReference Include="AtomUI.Generator" PrivateAssets="all" />
+    </ItemGroup>
+</Project>

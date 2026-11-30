@@ -1,0 +1,8 @@
+<Project>
+    <PropertyGroup>
+        <ArcArtifactsPath>$(MSBuildThisFileDirectory)../.artifacts/</ArcArtifactsPath>
+        <BaseOutputPath>$(ArcArtifactsPath)bin/$(MSBuildProjectName)/</BaseOutputPath>
+        <BaseIntermediateOutputPath>$(ArcArtifactsPath)obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+        <PackageOutputPath>$(ArcArtifactsPath)Nuget/$(Configuration)/</PackageOutputPath>
+    </PropertyGroup>
+</Project>

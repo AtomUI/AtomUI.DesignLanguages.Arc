@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="../../build/PackageMetaInfo.props" />
+    <PropertyGroup>
+        <RootNamespace>AtomUI.Desktop.Controls.Themes.Arc</RootNamespace>
+        <TargetFrameworks>$(ArcTargetFrameworks)</TargetFrameworks>
+        <Description>Arc UI values for AtomUI DataGrid controls.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="AtomUI.Desktop.Controls.DataGrid" />
+        <PackageReference Include="AtomUI.Generator" PrivateAssets="all" />
+        <ProjectReference Include="../AtomUI.Desktop.Controls.Themes.Arc/AtomUI.Desktop.Controls.Themes.Arc.csproj" />
+    </ItemGroup>
+</Project>
