@@ -8,3 +8,11 @@ AtomUI 桌面端的 Arc 设计语言工程骨架。工程组织参考 AtomUI.Des
 | `gallery/` | Gallery 共用工程和桌面宿主工程 |
 | `tests/` | Gallery 与主题契约测试工程 |
 | `build/` | 共享构建属性、版本和输出路径 |
+
+工程处于骨架阶段，以下设计文档供实现前评审。
+
+## 设计文档
+
+- [总体架构](docs/architecture/overview.md) 定义语言包、控件主题、Gallery 的边界和首批验收范围。
+- [子模块设计索引](docs/modules/overview.md) 对应八个工程，并收录字体、图标与动效专题。
+- [动效实现设计](docs/modules/motion/design.md) 说明按压、内容换词、按钮组高亮和弹层的执行路径与框架扩展条件。
