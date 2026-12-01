@@ -4,9 +4,17 @@
         <IsPackable>false</IsPackable>
     </PropertyGroup>
     <ItemGroup>
+        <EmbeddedResource Include="../../docs/planning/arc-desktop/arc-coverage.md" LogicalName="arc-coverage.md" />
+        <EmbeddedResource Include="../../docs/planning/arc-desktop/atomui-tokens.md" LogicalName="atomui-tokens.md" />
         <ProjectReference Include="../../gallery/ThemeArcGallery/ThemeArcGallery.csproj" />
+        <PackageReference Include="AtomUI.I18n.PtBR" />
         <PackageReference Include="AtomUI.Generator" PrivateAssets="all" />
+        <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" />
+        <PackageReference Include="AtomUI.Desktop.Controls.ColorPicker.Themes.AntDesign" />
+        <PackageReference Include="AtomUI.Desktop.Controls.DataGrid.Themes.AntDesign" />
         <PackageReference Include="Avalonia.Headless" />
+        <PackageReference Include="Avalonia.Headless.XUnit" />
+        <PackageReference Include="Avalonia.Skia" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" />
         <PackageReference Include="xunit.v3" />
         <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
