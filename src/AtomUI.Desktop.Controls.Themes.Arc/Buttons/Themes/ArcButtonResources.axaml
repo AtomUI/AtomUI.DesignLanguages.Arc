@@ -1,0 +1,99 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:atom="https://atomui.net"
+                    xmlns:arc="using:AtomUI.Desktop.Controls.Themes.Arc">
+    <ControlTheme x:Key="AtomUI.Theme.Arc.AtomUI.Desktop.Controls.Button" TargetType="atom:Button">
+        <ControlTheme.Resources>
+            <ResourceDictionary>
+                <ResourceDictionary.MergedDictionaries>
+                    <ResourceInclude Source="avares://AtomUI.Desktop.Controls/Buttons/Themes/ButtonAppearanceResources.axaml" />
+                </ResourceDictionary.MergedDictionaries>
+            </ResourceDictionary>
+        </ControlTheme.Resources>
+        <ControlTheme.BasedOn>
+            <StaticResource ResourceKey="AtomUI.Button.Appearance" />
+        </ControlTheme.BasedOn>
+        <Setter Property="Template">
+            <ControlTemplate TargetType="atom:Button">
+                <Panel Name="ArcButtonRoot">
+                    <Border Name="ShadowsFrame" />
+                    <atom:DashedBorder Name="Frame" Classes.shadcn-button-frame="True"
+                                       BorderBrush="{TemplateBinding BorderBrush}"
+                                       BackgroundSizing="{TemplateBinding BackgroundSizing}"
+                                       Background="{TemplateBinding Background}" />
+                    <Border Padding="{TemplateBinding Padding}">
+                        <DockPanel Name="PART_RootLayout"
+                                   LastChildFill="True"
+                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                            <Border Name="ArcButtonNormalIconLayer">
+                                <atom:IconPresenter Name="PART_ButtonIcon" Classes.semantic-icon="True"
+                                                    Width="{TemplateBinding IconWidth}"
+                                                    Height="{TemplateBinding IconHeight}"
+                                                    VerticalAlignment="Center"
+                                                    Icon="{TemplateBinding Icon}"
+                                                    IconBrush="{TemplateBinding Foreground}" />
+                            </Border>
+                            <Grid arc:ArcButtonLabelSlot.AnimateLabel="True">
+                                <Border Name="ArcButtonActiveLabelLayer">
+                                    <ContentPresenter Name="PART_ContentPresenter" Classes.semantic-content="True"
+                                                      HorizontalContentAlignment="Center"
+                                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                      ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                </Border>
+                                <Canvas IsHitTestVisible="False">
+                                    <ContentPresenter Name="ArcButtonExitPresenter"
+                                                      ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                </Canvas>
+                            </Grid>
+                        </DockPanel>
+                    </Border>
+                    <ContentPresenter Name="PART_LoadingIcon" Classes.semantic-icon="True"
+                                      Width="{TemplateBinding IconWidth}"
+                                      Height="{TemplateBinding IconHeight}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      IsHitTestVisible="False" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ atom|IconPresenter#PART_ButtonIcon">
+            <Setter Property="IsVisible"
+                    Value="{Binding Icon, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </Style>
+        <Style Selector="^.arc-split-segment /template/ Border#ShadowsFrame">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^[IconPlacement=End] /template/ Border#ArcButtonNormalIconLayer">
+            <Setter Property="DockPanel.Dock" Value="Right" />
+        </Style>
+        <Style Selector="^[Color=Default][Variant=Solid]:disabled:not(:loading)">
+            <Setter Property="Background" Value="{atom:ButtonTokenResource ColorBgSolid}" />
+            <Setter Property="BorderBrush" Value="{atom:ButtonTokenResource ColorBgSolid}" />
+            <Setter Property="Foreground" Value="{atom:ButtonTokenResource ColorTextLightSolid}" />
+            <Setter Property="Opacity" Value="{atom:ButtonTokenResource DisabledOpacity}" />
+        </Style>
+        <Style Selector="^[Color=Danger][Variant=Outlined]:not(:disabled)">
+            <Setter Property="Background" Value="{atom:ButtonTokenResource ColorBgContainer}" />
+            <Setter Property="Foreground" Value="{atom:ButtonTokenResource ColorError}" />
+            <Setter Property="BorderBrush" Value="{atom:ButtonTokenResource ColorBorder}" />
+            <Style Selector="^:pointerover, ^:pressed">
+                <Setter Property="Background" Value="{atom:ButtonTokenResource ColorFillAlter}" />
+                <Setter Property="BorderBrush" Value="{atom:ButtonTokenResource ColorError}" />
+            </Style>
+        </Style>
+        <Style Selector="^:loading">
+            <Setter Property="Opacity" Value="1" />
+            <Style Selector="^ /template/ atom|IconPresenter#PART_ButtonIcon">
+                <Setter Property="IsVisible"
+                        Value="{Binding Icon, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </Style>
+            <Style Selector="^ /template/ Border#ArcButtonNormalIconLayer">
+                <Setter Property="Opacity" Value="0" />
+            </Style>
+            <Style Selector="^ /template/ ContentPresenter#PART_LoadingIcon">
+                <Setter Property="Margin" Value="0" />
+            </Style>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

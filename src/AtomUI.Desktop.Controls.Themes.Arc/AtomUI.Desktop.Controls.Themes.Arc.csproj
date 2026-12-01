@@ -3,10 +3,14 @@
     <PropertyGroup>
         <TargetFrameworks>$(ArcTargetFrameworks)</TargetFrameworks>
         <Description>Arc UI values for AtomUI desktop controls.</Description>
+        <AtomUIGenerateControlThemeAssetResources>true</AtomUIGenerateControlThemeAssetResources>
+        <AtomUIRegistrationPackageId>$(AssemblyName)</AtomUIRegistrationPackageId>
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="AtomUI.Desktop.Controls" />
+        <PackageReference Include="AtomUI.Icons.AntDesign" />
         <PackageReference Include="AtomUI.Generator" PrivateAssets="all" />
         <ProjectReference Include="../AtomUI.Controls.Themes.Arc/AtomUI.Controls.Themes.Arc.csproj" />
+        <ProjectReference Include="../AtomUI.Desktop.Controls.Arc/AtomUI.Desktop.Controls.Arc.csproj" />
     </ItemGroup>
 </Project>
