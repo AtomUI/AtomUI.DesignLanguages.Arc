@@ -14,6 +14,16 @@ Icon morph 参考框为 24 × 24，默认描边 1.75，线帽及连接为圆形�
 
 ### 分发与验证
 
-若示例使用已有 AtomUI 图标包，记录实际图标 ID 及其来源。若转录上游几何，将文件来源、版本与许可归入资产清单。Lucide 的许可页同时列出了源自 Feather 的图形及其 MIT 声明；复用 Arc 自绘路径时关联 arc-library 的 MIT 声明。确定实际分发集合后，再决定是否提取为独立 NuGet 资源包。[Lucide 许可](https://lucide.dev/license) · [arc-library 许可](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/LICENSE)
+`AtomUI.Controls.Themes.Arc` 对外提供 `ArcIcons`，每次调用都创建可分配给 `Button.Icon` 或 `IconButton.Icon` 的标准 `PathIcon`。路径在 24 × 24 的模板空间中绘制，标准 `IconPresenter` 提供状态和实例画刷。纯图标按钮通过 `AutomationProperties.SetName` 设置与当前动作一致的名称。
+
+| ArcIcons | 来源 | 24 × 24 坐标内描边 |
+| --- | --- | --- |
+| `Add()` | Lucide 1.47.0 的 [plus](https://github.com/lucide-icons/lucide/blob/1.47.0/icons/plus.svg)，含 Feather 归属 | 2，圆端和圆角连接 |
+| `Forward()` | Lucide 1.47.0 的 [arrow-right](https://github.com/lucide-icons/lucide/blob/1.47.0/icons/arrow-right.svg)，含 Feather 归属 | 2，圆端和圆角连接 |
+| `Copy()` | Lucide 1.47.0 的 [copy](https://github.com/lucide-icons/lucide/blob/1.47.0/icons/copy.svg) | 使用 Arc Copy button 的 1.75 描边 |
+| `Success()` | [Arc Copy button](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/components/copy-button/copy-button.tsx) 的 DrawnCheck 终态 | 1.75，圆端和圆角连接 |
+| `MenuChevron()` | Lucide 1.47.0 的 [chevron-down](https://github.com/lucide-icons/lucide/blob/1.47.0/icons/chevron-down.svg)，含 Feather 归属 | 使用 Arc Button group 的 1.75 描边 |
+
+共用主题包携带 Lucide ISC、随 Lucide 保留的 Feather MIT 和 arc-library MIT 原文。标准 AtomUI 控件自带的既有图标继续由其原包提供。后续引入的图形按对应源名称登记。复制成功的描边动画与菜单图标翻转由各自场景实现。[Lucide 1.47.0 许可](https://github.com/lucide-icons/lucide/blob/1.47.0/LICENSE) · [arc-library 许可](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/LICENSE)
 
 先对照「添加、继续、复制、成功、菜单箭头」在浅深色、左右图标位置和禁用态下的实际外观。形变另测开始、半途反向、终态与减少动效；静态图标相似度和动画轨迹分别记录。[动效实现](../motion/design.md)

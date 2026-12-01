@@ -7,7 +7,7 @@ Arc 的 Foundation 将正文指定为 Inter Variable、展示文字指定为 Gei
 | 角色 | 首版消费策略 | 还原边界 |
 | --- | --- | --- |
 | 正文、按钮、输入和菜单 | 复用 `AtomUI.Fonts.Inter`，集合 URI 为 `fonts:AtomUIInter#Inter`。已有包使用 Inter v4.1 的 400、500、600、700 四个静态字面，字体随附 OFL-1.1 声明。 | Arc 网页使用可变字体；首批按钮使用 500 字重，可直接选对应字面。其他字重或可变轴差异在相应展示案例评估。 |
-| 展示标题 | 优先使用已配置且可解析的 Geist Sans，缺失时回退到当前正文字体。标题从展示角色读取字体，避免在具体页面硬编码。 | 精确分发时，选定官方发布版本、实际 family 名、必要的桌面字面与许可证。当前 Geist 为候选配套资产。 |
+| 展示标题 | 首版使用系统已安装的 Geist 或 Geist Variable，缺失时回退到正文。标题使用 `ArcTypography.Display`。 | 首版以系统字体方式提供 Geist。未安装时，展示标题的字面与字宽可能不同于 Arc 网页。 |
 | 示例代码、JSON | 使用系统等宽字体，如 macOS 的 Menlo、Windows 的 Consolas、Linux 的 Liberation Mono，再走 monospace 回退。 | 数字等宽需求优先启用数字字形特性，代码字体选择不改变普通按钮文字度量。 |
 | 简体中文及混排 | 在拉丁字体后配置可用系统 CJK 字体，如 PingFang SC、Microsoft YaHei UI、Noto Sans CJK SC，并保留系统最终回退。 | 中英文字形来自不同字面的情况要实测基线、行高、截断和可读性。 |
 
@@ -15,7 +15,7 @@ Arc 的 Foundation 将正文指定为 Inter Variable、展示文字指定为 Gei
 
 ### 注册与回退
 
-桌面宿主可用 `WithAtomUIInterFont()` 在 Avalonia 配置阶段登记集合，并在 AtomUI 配置中使用包提供的 `UseAtomUIInterFont()` 入口。注册器以实际 FontManager 及集合 URI 去重。主题包只声明角色和字体优先顺序；测试宿主与 Gallery 使用相同字体注册。若普通应用自行配置 FontFamily，主题求值应保留其覆盖。[Inter 注册器](https://github.com/AtomUI/AtomUI.DesignLanguages.Int/blob/e98a7d060b4a40d0a175cf284d3416f3b4be0b19/src/AtomUI.Fonts.Inter/InterFontRegistration.cs) · [桌面启动](../gallery-desktop/design.md)
+桌面宿主可用 `WithAtomUIInterFont()` 在 Avalonia 配置阶段登记集合，也可在 AtomUI 配置中使用 `UseAtomUIInterFont()`。注册器以实际 FontManager 及集合 URI 去重。语言核心通过 `ArcTypography.Body`、`Display` 和 `Code` 提供字体栈，实际字面由当前宿主解析。普通应用自行配置 FontFamily 时保留该覆盖。[Inter 注册器](https://github.com/AtomUI/AtomUI.DesignLanguages.Int/blob/e98a7d060b4a40d0a175cf284d3416f3b4be0b19/src/AtomUI.Fonts.Inter/InterFontRegistration.cs) · [桌面启动](../gallery-desktop/design.md) · [F03 验收](../../planning/arc-desktop/tasks.md#f03accept--字体角色与回退)
 
 正文参考行高 1.4、字距 −0.01 em；展示参考行高 1.1、字距 −0.03 em。换算 DIP 时以该段有效字号为基准，正文 14 DIP 对应字距 −0.14 DIP。只对上游实际使用相应角色的文字生效。标签自然宽度取实际字形测量；字体切换、DPI 变化或回退字面可用后，直接重新布局。[Button 宽度处理](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/components/button/button.tsx)
 

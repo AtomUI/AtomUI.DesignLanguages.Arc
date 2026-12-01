@@ -2,7 +2,7 @@
 
 **工程**　[AtomUI.Controls.Themes.Arc](../../../src/AtomUI.Controls.Themes.Arc/AtomUI.Controls.Themes.Arc.csproj)　·　[子模块索引](../overview.md)
 
-本包连接 `AtomUI.Controls` 的公开 Token 与 Arc 语言。拟以 `AddCommonControls()` 注册，供桌面主题传递启用。源码按控件族组织；具体 Token 的规则留在该族，可被多个终端控件调用的计算放在同族计算器。6.3.1 基线中 Int 的共用包为 Avatar 和 Icon 提供终端规则，Skeleton 提供抽象层计算器，Arc 应以实际绑定类型核对生成结果。[Int 共用包](https://github.com/AtomUI/AtomUI.DesignLanguages.Int/blob/e98a7d060b4a40d0a175cf284d3416f3b4be0b19/src/AtomUI.Controls.Themes.Int/AtomUI.Controls.Themes.Int.csproj)
+本包连接 `AtomUI.Controls` 的公开 Token 与 Arc 语言。`AddCommonControls()` 注册 Avatar 和 Icon 的生成规则，供桌面主题传递启用。具体 Token 的规则按控件族组织，共用的 Skeleton 几何与周期通过 `ArcSkeletonTokens.Apply` 提供。[K01 验收](../../planning/arc-desktop/tasks.md#k01) · [Int 共用包](https://github.com/AtomUI/AtomUI.DesignLanguages.Int/blob/e98a7d060b4a40d0a175cf284d3416f3b4be0b19/src/AtomUI.Controls.Themes.Int/AtomUI.Controls.Themes.Int.csproj)
 
 | 控件族 | Arc 映射 | 控件与主题的分工 |
 | --- | --- | --- |

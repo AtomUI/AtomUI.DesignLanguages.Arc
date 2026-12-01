@@ -2,7 +2,7 @@
 
 **工程**　[AtomUI.Desktop.Controls.ColorPicker.Themes.Arc](../../../src/AtomUI.Desktop.Controls.ColorPicker.Themes.Arc/AtomUI.Desktop.Controls.ColorPicker.Themes.Arc.csproj)　·　[子模块索引](../overview.md)
 
-此包连接 AtomUI 取色器包与桌面 Arc 主题。公开接入拟配对使用 `UseDesktopColorPicker()` 与 `AddDesktopColorPicker()`。单色触发器、单色面板、渐变触发器和渐变面板分别覆盖其终端 Token。Arc 原页对照单色取色；渐变编辑器按 AtomUI 的桌面扩展处理，共用棋盘格、面板和对比度角色。[Arc 取色器](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/components/color-picker/color-picker.tsx) · [AtomUI 单色取色器](https://github.com/AtomUI/AtomUI/blob/f1fe32ec47696bb966a63cd9da18056e0a4ed318/src/AtomUI.Desktop.Controls.ColorPicker/ColorPicker.cs)
+此包连接 AtomUI 取色器包与桌面 Arc 主题。公开接入配对使用 `UseDesktopColorPicker()` 与 `AddDesktopColorPicker()`。单色触发器、单色面板、渐变触发器和渐变面板分别覆盖其终端 Token。Arc 原页对照单色取色；渐变编辑器按 AtomUI 的桌面扩展处理，共用棋盘格、面板和对比度角色。[Arc 取色器](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/components/color-picker/color-picker.tsx) · [AtomUI 单色取色器](https://github.com/AtomUI/AtomUI/blob/f1fe32ec47696bb966a63cd9da18056e0a4ed318/src/AtomUI.Desktop.Controls.ColorPicker/ColorPicker.cs) · [K07 验收](../../planning/arc-desktop/tasks.md#k07)
 
 | 部位 | 固定基线与实现决策 |
 | --- | --- |

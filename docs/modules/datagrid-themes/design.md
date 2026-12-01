@@ -2,7 +2,7 @@
 
 **工程**　[AtomUI.Desktop.Controls.DataGrid.Themes.Arc](../../../src/AtomUI.Desktop.Controls.DataGrid.Themes.Arc/AtomUI.Desktop.Controls.DataGrid.Themes.Arc.csproj)　·　[子模块索引](../overview.md)
 
-本包以 Arc 的 sortable-data-table 为视觉依据，目标控件为 AtomUI 桌面 DataGrid。拟配对使用 `UseDesktopDataGrid()` 与 `AddDesktopDataGrid()`。规则将表格角色映射到 `DataGridToken`，例如 HeaderBg、HeaderColor、CellPadding、RowHoverBg、选中行前景／背景与分隔线。数据、排序命令、列模型、选择与虚拟化归 DataGrid。[Arc 表格样式](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/components/sortable-data-table/sortable-data-table.module.css) · [AtomUI 表格词汇](https://github.com/AtomUI/AtomUI/blob/f1fe32ec47696bb966a63cd9da18056e0a4ed318/src/AtomUI.Desktop.Controls.DataGrid/DataGridToken.cs)
+本包以 Arc 的 sortable-data-table 为视觉依据，目标控件为 AtomUI 桌面 DataGrid。接入配对使用 `UseDesktopDataGrid()` 与 `AddDesktopDataGrid()`。规则将表格角色映射到 `DataGridToken`，例如 HeaderBg、HeaderColor、CellPadding、RowHoverBg、选中行前景／背景与分隔线。数据、排序命令、列模型、选择与虚拟化归 DataGrid。[Arc 表格样式](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/components/sortable-data-table/sortable-data-table.module.css) · [AtomUI 表格词汇](https://github.com/AtomUI/AtomUI/blob/f1fe32ec47696bb966a63cd9da18056e0a4ed318/src/AtomUI.Desktop.Controls.DataGrid/DataGridToken.cs) · [K08 验收](../../planning/arc-desktop/tasks.md#k08)
 
 | 视图 | 映射与验证 |
 | --- | --- |

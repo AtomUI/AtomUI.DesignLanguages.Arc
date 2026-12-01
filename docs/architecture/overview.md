@@ -4,7 +4,7 @@
 
 Arc 将 arc-library 的视觉与交互带入 AtomUI 桌面控件。应用通过标准 AtomUI 控件和命令使用 Arc；语言包提供设计值与动效，控件主题包可以改变控件的视觉树。Gallery 是这些公开能力的一个消费者，也是对照 Arc 原始例子的入口。
 
-当前仓库已有五个产品包工程、两个 Gallery 工程和一个测试工程。下文给出拟实现的 Arc 类型、注册入口、主题资产和验收条件。首批对照页为 Button 与 Button group。其余页面的顺序、系统级减少动效偏好的接入，以及框架扩展的发布各自另行确定。[解决方案](../../AtomUI.DesignLanguages.Arc.slnx) · [版本基线](../../build/Version.props)
+当前仓库有七个可打包的库工程、两个 Gallery 工程和一个测试工程。下文给出拟实现的 Arc 类型、注册入口、主题资产和验收条件。首批对照页为 Button 与 Button group。其余页面的顺序、系统级减少动效偏好的接入，以及框架扩展的发布各自另行确定。[解决方案](../../AtomUI.DesignLanguages.Arc.slnx) · [版本基线](../../build/Version.props)
 
 工程与专题的实现边界见[子模块设计索引](../modules/overview.md)。动效的参数、状态机和扩展判据集中在[动效实现设计](../modules/motion/design.md)，资源选型见[字体与排版](../modules/fonts/design.md)和[图标资产](../modules/icons/design.md)。
 
@@ -24,11 +24,15 @@ Arc 将 arc-library 的视觉与交互带入 AtomUI 桌面控件。应用通过�
 | 工程 | 职责与依赖 |
 | --- | --- |
 | `AtomUI.DesignLanguages.Arc` | 引用 `AtomUI.Core`。定义 `ArcLanguage`、`ArcToken`、全局求值、共享时序、语言默认动效及拟定入口 `UseArc()`。 |
+| `AtomUI.Controls.Arc` | 对齐 `AtomUI.Controls` 的跨平台定位，引用该框架包，承载 Arc 专有的共用控件、控件基类和交互行为。 |
+| `AtomUI.Desktop.Controls.Arc` | 对齐 `AtomUI.Desktop.Controls` 的桌面定位，引用该框架包和 `AtomUI.Controls.Arc`，承载 Arc 专有的桌面控件。 |
 | `AtomUI.Controls.Themes.Arc` | 引用共用控件包和 Arc 语言包。提供共用控件的取值规则及按需替换的 ControlTheme。 |
 | `AtomUI.Desktop.Controls.Themes.Arc` | 引用桌面控件包和共用 Arc 主题包。拥有 Button 等桌面控件的 Arc 取值、语言主题及模板资产。 |
 | `AtomUI.Desktop.Controls.ColorPicker.Themes.Arc`、`AtomUI.Desktop.Controls.DataGrid.Themes.Arc` | 各自引用对应控件包和桌面 Arc 主题包，分别提供取色器、表格取值与专用资产。应用可以按需启用。 |
 | `ThemeArcGallery`、`ThemeArcGallery.Desktop` | 前者拥有页面、示例数据、命令与公开用法，后者配置平台、注册产品包并创建窗口。Gallery 已引用 Inter 字体包。 |
 | `ThemeArcGallery.Tests` | 使用与应用一致的主题注册路径，验证作用域、模板、输入和动效。渲染测试与桌面原生交互的结果分别记录。 |
+
+跨平台的 Arc 专有控件在共用控件工程定义抽象控件、共同状态和抽象 Token。终端控件工程拥有具体类型、终端 Token 和默认 ControlTheme。设计语言核心提供跨端通用的 Arc 动效参数，`.Themes.Arc` 工程为对应控件应用 Arc 取值。首个控件由 `UseDesktopArcControls()` 注册。[ActionButton 分层](../modules/arc-controls/design.md)
 
 **注册。** 应用先启用所需 AtomUI 控件包，再通过 `UseArc` 和相应的 `AddDesktopControls`、`AddDesktopColorPicker`、`AddDesktopDataGrid` 登记 Arc 取值。Arc 的身份为 `Arc`，语言 Token 直接派生自 `LanguageDesignToken`。静态注册、类型化规则与 Token Schema 校验沿用 AtomUI；其他设计语言的具体取值包不作为 Arc 的运行依赖。[语言编写指南] · [项目依赖版本](../../Directory.Packages.props)
 
@@ -87,7 +91,8 @@ Arc 的颜色与几何时序由语言核心给出，模板提供真实目标和�
 
 | Arc 页面 | AtomUI 可复用对象 | 需要单独对照的行为 |
 | --- | --- | --- |
-| Action button、Copy button、Action swap | `Button`、图标与命令状态 | 保留各自的页面入口；分别观察异步结果、剪贴板反馈、同一位置的动作切换。 |
+| Action button | `AtomUI.Desktop.Controls.Arc.ActionButton` | 按钮内呈现等待和成功，异常回到起始标签并允许重试。[ActionButton 设计](../modules/arc-controls/design.md) |
+| Copy button、Action swap | `Button`、图标与命令状态 | 分别观察剪贴板反馈和同一位置的动作切换。 |
 | Split button、Floating button group、Expanding button group | `SplitButton`、命令按钮和组容器 | 双入口、跨项高亮、焦点触发的标签展开与邻项让位。 |
 | Icon morph、Theme switcher、Confirm morph | 图标按钮、外观设置、内联确认组合 | 图标形变轨迹、外观提交与装饰动画的生命周期、确认和撤销后的焦点。 |
 | Search field、Command palette | `SearchEdit`、分组结果列表与弹层 | 过滤、活动项与焦点联动。一个 Arc 命令面板案例可以由多个 AtomUI 控件完成。 |

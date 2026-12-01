@@ -2,11 +2,12 @@
 
 **待评审 · 2026-11-30**　[总体架构](../architecture/overview.md)
 
-八个现有工程各有对应设计。动效、字体和图标是跨工程专题，分别定义执行契约与资源消费方式。下表中的入口和行为均为设计目标；当前交付物为工程骨架与设计文档。
+下表索引各工程的职责和设计。动效、字体和图标是跨工程专题，分别定义执行契约与资源消费方式。
 
 | 工程或专题 | 实现时查阅的内容 |
 | --- | --- |
 | [设计语言核心](design-language/design.md) | 语言身份、种子、调色板、全局求值和注册 |
+| [Arc 专有控件](arc-controls/design.md) | ActionButton 的共用契约、终端模板、Arc 取值和使用入口 |
 | [共用控件主题](controls-themes/design.md) | Avatar 与 Icon 取值、抽象 Skeleton 层的复用方式 |
 | [桌面控件主题](desktop-controls-themes/design.md) | 语言级 ControlTheme、Button 部件、加载与交互契约 |
 | [ColorPicker 主题](colorpicker-themes/design.md) | 触发器、编辑面板、颜色草稿与提交、弹层形变 |

@@ -42,6 +42,38 @@
 
 ## 3. 产品交付与工作顺序
 
+### 1.0 实施与交付契约
+
+| 范围 | 实施基线 |
+| --- | --- |
+| 源码与版本 | 设计稿基线 `48a908887`，任务规划基线 `d243734eb`，Arc 参考 `8302b52ed9dc79ae7ca699b158a98dfdf09656f7`，AtomUI `v6.3.1`，Avalonia `12.2.0`。发布分支为 `release/1.0`，包版本候选沿用 `6.3.1`，由 R03 核验最终版本。 |
+| 五个 NuGet 包 | `AtomUI.DesignLanguages.Arc`、`AtomUI.Controls.Themes.Arc`、`AtomUI.Desktop.Controls.Themes.Arc`、`AtomUI.Desktop.Controls.ColorPicker.Themes.Arc`、`AtomUI.Desktop.Controls.DataGrid.Themes.Arc`。发布构建覆盖 net8.0、net10.0、net11.0。ColorPicker 和 DataGrid 两个主题各依赖共同的桌面主题，可独立启用。 |
+| Gallery 候选 | `net10.0`，先以 macOS Apple Silicon（`osx-arm64`）作为原生候选验收目标，采用依赖 .NET 10 的桌面发布目录。平台声明由发布负责人确认，见下表。 |
+| 预定渠道 | 五包采用 NuGet.org，Gallery 压缩包采用项目 GitHub Releases。R03 核验项目、发布身份、版本和渠道，R04 取得授权后执行。 |
+| 许可与可选资源 | Arc 新增代码沿用本仓 Apache-2.0。随包出货的第三方代码、几何或二进制保留各自许可和归属，Arc 参考源码为 MIT。Inter 复用现有 NuGet 及其 OFL-1.1 字体声明。F03 决定 Geist，F04 核对图标，F05 决定复杂能力及新增依赖。R01 从实际候选包核查许可和依赖。 |
+| 作用域 | Default 风格、Default 密度、Desktop 形态、Light／Dark 外观。主题配置作用域的种子及显式覆盖独立生效，宿主负责系统减动、原生窗口和平台服务。裁剪、NativeAOT、签名安装器按后续正式发行声明纳入验收。 |
+
+| 待确认的条件 | 责任与影响 |
+| --- | --- |
+| 平台支持声明 | 发布负责人在 R03 前确认 macOS、Windows、Linux 的正式平台组合。Windows 和 Linux 在目标 RID、窗口后端及验收环境可用时分别执行 Q04、Q05，结果进入 R03。 |
+| 第三方资源及复杂能力 | F03、F04、F05 的归属人查明供应版本、许可和分发方式。未确认的资源约束相应还原精度、控件场景及 AOT 兼容声明。 |
+| 发布权限 | 发布负责人在 R03 核验渠道与身份，用户授权后启动 R04。 |
+
+### 复杂组件的交付入口
+
+复杂场景以 `gallery/ThemeArcGallery/Examples` 下的可复用源码作为应用入口。每个案例随公开用法列出它需要的 Arc 包、运行时和资产。由相应组件任务在只引用发布包与示例源码的普通 `.NET 10` 窗口中复验。
+
+| 能力 | 选定实现与依赖 | 普通应用验收 |
+| --- | --- | --- |
+| 图表与绘制（P23、P24） | 基于 Avalonia `Control.Render`、`DrawingContext` 和 AtomUI 提示层。紧凑及基础图表共用数据到坐标的转换。刷选、层级和分布使用可复用绘制及输入部件。应用提供数据、有效主题角色和选择回调。 | 折线、柱、扇区、日历热图、仪表及分布、层级、对照图逐项核对数据映射、指针命中及键盘探查。刷选手柄和主图共享一个区间值。 |
+| 富文本（P20） | 以 MIT 的 `AvaloniaRichEditor` 1.3.0 为样例级可选依赖。Arc 包与浮动工具栏组合，使用编辑器公开文档、选区和事务。HTML 经编辑器格式化入口，Markdown 快捷转换、斜线菜单和 Markdown 序列化通过作用于同一文档模型的适配器实现。 | 编辑、格式化、撤销和重做，覆盖中英文 IME。选区锚定工具栏，HTML 与 Markdown 导出后按 Arc 案例涵盖结构回读。P20 验证 Avalonia 12.2.0 的运行兼容后锁定实际依赖。[NuGet 包](https://www.nuget.org/packages/AvaloniaRichEditor/1.3.0) · [上游文档模型](https://github.com/centwon/AvaloniaRichEditor/blob/main/docs/ARCHITECTURE.md) |
+| 笔迹（M06、P20） | Avalonia 指针捕获与 `DrawingContext`，封装样本、宽度插值和笔划集合。宿主通过公开方法撤销、清空和串流导出。PNG 走 Avalonia 渲染，SVG 写同一笔划几何。 | 重放两种速度，取消时释放捕获，撤销后 PNG/SVG 都能读取且指向同一组笔划。 |
+| 手势与持续绘制（M06、P06、P15、P24–P26） | 复用 AtomUI 按钮、滑块、容器与 Avalonia 的捕获／拖放。组件状态保存目标区间、对象 ID 或捕获指针，图表或指示器按实际可见性提交绘制。文件选择使用宿主 `StorageProvider`。 | 以相同业务数据检验取消、夹取、重排、拖出与脱离。停止提交帧及释放捕获在对应生命周期用例记录。 |
+
+已查阅 AtomUI 6.3.1 的公开控件清单、AtomUI Charts `b53f18bb` 的 preview 版本和商业许可，以及 [LiveCharts2 Avalonia 2.2.0](https://www.nuget.org/packages/LiveChartsCore.SkiaSharpView.Avalonia/2.2.0) 的 Avalonia 11 依赖声明与 [Avalonia 官方富文本编辑器](https://docs.avaloniaui.net/controls/documents/richtexteditor/) 的许可依赖。首版图表的交付路径使用 Avalonia 自绘及现有 AtomUI 部件，富文本依赖限定在样例宿主。实际运行结果由 P20、P23、P24 和 M06 分别登记。
+
+### 里程碑
+
 | 里程碑 | 可供下游使用的产出 | 实际放行条件 |
 | --- | --- | --- |
 | 基线与可用工具 | [F01](tasks.md#f01)、[F03](tasks.md#f03)、[F04](tasks.md#f04)、[V01](tasks.md#v01) 交付适用范围、字体／图标入口及可重放宿主；[F05](tasks.md#f05) 决定复杂项承载。 | 文档目前可作为输入；启动研发后才能核验运行产物。缺少某个可选字体或外部组件只冻结相关精度或消费路径。 |

@@ -56,7 +56,7 @@
 
 | 上游身份 | 类别 | AtomUI 承载 | 代表性验收 | 其他内部引用 |
 | --- | --- | --- | --- | --- |
-| [action-button](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/components/action-button/action-button.tsx) | ui | Button、异步命令与状态呈现 | 提交、等待、成功、重置可重放，失败恢复；重复按压不重复执行。 | — |
+| [action-button](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/components/action-button/action-button.tsx) | ui | [Arc ActionButton](../../modules/arc-controls/design.md) | 按钮内呈现等待和成功，失败后可重试，执行中重复按压只提交一次。 | — |
 | [copy-button](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/components/copy-button/copy-button.tsx) | ui | Button 与 TopLevel 剪贴板 | 复制成功、拒绝和第二次触发有各自反馈，回执与实际剪贴板一致。 | — |
 | [action-swap](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/components/action-swap/action-swap.tsx) | ui | 动作内容槽与命令 | 文字或图标换成下一动作，切换中再次操作时可访问名称与实际命令一致。 | — |
 | [confirm-morph](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/components/confirm-morph/confirm-morph.tsx) | ui | 内联确认、进度与撤销组合 | 原位置执行确认、取消、等待、成功与撤销，焦点与当前可用命令同步。 | — |

@@ -30,13 +30,17 @@
 
 CSS 采样曲线可以按定义精确复现。React Motion 的 visualDuration 表达主要运动完成的感知时间，播放器截止时间和中途接管速度需要另行观测。初版近似曲线在评审中标注“近似”，采样记录可区分单次外形匹配与连续交互匹配。[Arc 共享预设](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/motion-tokens.ts) · [CSS 原始样本](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/foundation.css)
 
+`ArcMotionPresets` 提供以上时长、独立 spline 和 37 点 CSS spring。全局进出由 `MotionDurationEnter`、`MotionDurationLeave` 及其 easing 表达，短状态过渡读取 `StateTransitionDurationFast`，按压读取 `StateTransitionDurationPress`。与宿主相关的通道沿用 AtomUI `MotionSlot`，包括 `DialogOpen/Close`、`OverlayMaskOpen/Close`、`PopoverOpen/Close`、`DropdownOpen/Close`、`SelectOpen/Close`、`TooltipOpen/Close`、子菜单及导航菜单进出。Drawer、Inline、Message 和 Notification 的槽位由对应任务验证。按钮内容和组内矩形由其自身有限通道驱动。
+
 ## 3. Button 的通道和状态
 
 ### 3.1 按下、释放与锚点
 
 正常按压从当前缩放开始。以 DIP 读取 `InteractionEffectStartContext.Size.Width`，对 (0,48]、(48,220]、(220,+∞) 分别选 0.96、0.97、0.985；未得有效宽度时采用普通档。指针按下使用 instant 和 standard 曲线，释放回到 1，采用 snappy。Space 遵循控件的按键会话，Enter 按原生激活时机处理；不补造第二次 Click。失焦、丢失捕获、转入忙碌或移除时由会话撤销或释放。控件的业务动作与按压呈现各有完成信号。[Arc Button](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/components/button/button.tsx) · [AtomUI 内置效果](https://github.com/AtomUI/AtomUI/blob/f1fe32ec47696bb966a63cd9da18056e0a4ed318/src/AtomUI.Core/Animations/InteractionEffects/PressScaleInteractionEffect.cs) · [反馈宿主](https://github.com/AtomUI/AtomUI/blob/f1fe32ec47696bb966a63cd9da18056e0a4ed318/src/AtomUI.Core/Animations/InteractionEffects/InteractionEffectHost.cs)
 
-按压基线适用于普通 Button。SplitButton 主动作区和菜单箭头必须是不同的有效目标；只有可作为测量锚点的那一部分去掉缩放，保留按压色。对于由普通 Button 组成的自定义触发器，组合公开声明其锚点用途；不根据当前窗口中是否恰好出现 Popup 猜测角色。按钮组有自己的尺寸与按压参数，依其源页复核。
+按压基线适用于普通 Button。SplitButton 主动作区和菜单箭头必须是不同的有效目标；按下主动作区时按整枚 SplitButton 的总宽度整体缩放，两端边缘与接缝保持齐平，只有主区切换按压色；菜单箭头作为测量锚点不做缩放，仅保留按压色。对于由普通 Button 组成的自定义触发器，组合公开声明其锚点用途；不根据当前窗口中是否恰好出现 Popup 猜测角色。按钮组有自己的尺寸与按压参数，依其源页复核。
+
+Arc 的普通按钮从语言作用域获得按压反馈。标准 SplitButton 的 Arc 模板给主、次子按钮均设置 `InteractionEffect.None` 以避免分段错位，并由 `ArcSplitButtonPress` 在主动作按下时对整枚 `SplitButton` 执行与总宽度分档一致的整体缩放，下拉图标按弹层开合状态在 0° 与 180° 之间过渡。自定义 SplitButton 模板可以通过 `ArcSplitButtonStyles.CreateAnchorStyle()` 接入次按钮的锚点样式。普通按钮作为自定义弹层锚点时可使用 `InteractionEffect.SetEffect(anchor, InteractionEffect.None)`。[M02 验收](../../planning/arc-desktop/tasks.md#m02)
 
 ### 3.2 保存、保宽与换词
 
@@ -82,6 +86,8 @@ sequenceDiagram
 | 关闭 | 同步到业务终态 | 跳过有限播放、停用持续帧工作，保留文案、焦点与结果 | 使用现有 `EnableMotion=false` 或具体目标的 `Motion.IsEnabled=false`，持续部件另消费相应开关。 |
 
 `MotionScheme.TryGetMotion` 的公开输入为 slot 与 variant，不能从这个回调读取任意实例偏好。减少模式的设计入口必须真正作用到预览作用域或模板，作用域弹层使用 `MotionResource` 的显式资源覆盖；全局关闭是硬终态。系统偏好由宿主翻译；并列预览之间不共享可变静态设置。主题提交后采用框架收束机制处理当帧过渡，避免旧主题的播放继续写新模板。[有效能否播放](https://github.com/AtomUI/AtomUI/blob/f1fe32ec47696bb966a63cd9da18056e0a4ed318/src/AtomUI.Core/Animations/Motion/Motion.cs) · [主题提交收束](https://github.com/AtomUI/AtomUI/blob/f1fe32ec47696bb966a63cd9da18056e0a4ed318/docs/architecture/systems/motion/theme-commit-settle.md)
+
+应用可用 `ArcMotion.SetMode` 设置当前元素及其后代的选择。Arc 部件用 `ResolveMode` 将这个选择与生效的主题 `EnableMotion`、目标 `Motion.IsEnabled` 合并。组件按合并后的偏好处理各自的淡化、空间与持续通道。
 
 | 播放结果／外部变化 | 组件处理 |
 | --- | --- |
