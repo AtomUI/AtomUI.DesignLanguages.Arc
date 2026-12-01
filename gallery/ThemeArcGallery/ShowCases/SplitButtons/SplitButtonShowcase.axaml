@@ -1,0 +1,155 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:atom="https://atomui.net"
+             xmlns:antd="https://atomui.net/icons/antdesign"
+             xmlns:gallery="https://atomui.net/toolkits/gallery-base"
+             x:Class="ThemeArcGallery.ShowCases.SplitButtons.SplitButtonShowcase"
+             x:ClassModifier="internal">
+    <gallery:GalleryShowCaseHost x:Name="ShowcaseHost">
+        <gallery:GalleryShowCaseHost.Header>
+            <gallery:GalleryShowCaseHeader x:Name="ShowcaseHeader"
+                                           Namespace="AtomUI.Desktop.Controls" Package="AtomUI.Desktop.Controls"
+                                           BaseClass="ContentControl" Status="Arc UI" StatusTagColor="geekblue" />
+        </gallery:GalleryShowCaseHost.Header>
+        <gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
+            <DataTemplate>
+                <StackPanel>
+                    <gallery:SemanticPartPreview x:Name="SplitButtonSemanticPreview" Title="SplitButton"
+                                                 SemanticOwner="{Binding #SemanticOwner}"
+                                                 SemanticOwnerType="{x:Type atom:SplitButton}"
+                                                 PreviewContentAlignment="Top"
+                                                 Loaded="OnSemanticLoaded" Unloaded="OnSemanticUnloaded">
+                        <gallery:SemanticPartPreview.PreviewContent>
+                            <atom:SplitButton x:Name="SemanticOwner" Content="Inspect parts" IsPrimaryButtonType="True"
+                                              IsMotionEnabled="False" IsPopupPinnedOpen="True"
+                                              Placement="Bottom" HorizontalAlignment="Left">
+                                <atom:SplitButton.Flyout>
+                                    <atom:MenuFlyout>
+                                        <atom:MenuItemGroup Header="Draft actions">
+                                            <atom:MenuItem Header="Save draft" Icon="{antd:AntDesignIconProvider Kind=SaveOutlined}" />
+                                            <atom:MenuItem Header="Edit title" Icon="{antd:AntDesignIconProvider Kind=EditOutlined}" />
+                                        </atom:MenuItemGroup>
+                                        <atom:MenuItem Header="Export">
+                                            <atom:MenuItem Header="Export as PDF" />
+                                            <atom:MenuItem Header="Export as Markdown" />
+                                        </atom:MenuItem>
+                                        <atom:MenuSeparator />
+                                        <atom:MenuItem Header="Discard draft" IsDanger="True"
+                                                       Icon="{antd:AntDesignIconProvider Kind=DeleteOutlined}" />
+                                    </atom:MenuFlyout>
+                                </atom:SplitButton.Flyout>
+                            </atom:SplitButton>
+                        </gallery:SemanticPartPreview.PreviewContent>
+                        <gallery:SemanticPartPreview.PartDescriptions>
+                            <gallery:SemanticPartDescription Path="primary" Description="The main command button." />
+                            <gallery:SemanticPartDescription Path="secondary" Description="The flyout trigger and placement anchor." />
+                            <gallery:SemanticPartDescription Path="popup.root" Description="The visible menu surface." />
+                            <gallery:SemanticPartDescription Path="itemTitle" Description="The header of a menu group." />
+                            <gallery:SemanticPartDescription Path="item" Description="An actionable menu row." />
+                            <gallery:SemanticPartDescription Path="itemContent" Description="The content presenter of a row." />
+                            <gallery:SemanticPartDescription Path="itemIcon" Description="The leading icon presenter of a row." />
+                        </gallery:SemanticPartPreview.PartDescriptions>
+                    </gallery:SemanticPartPreview>
+                </StackPanel>
+            </DataTemplate>
+        </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
+        <atom:ThemeConfigProvider x:Name="CardTheme">
+            <gallery:ShowCasePanel x:Name="Examples" IsScrollEnabled="False">
+                <gallery:ShowCaseItem Title="Basic usage" SourceKey="basic">
+                    <ContentControl x:Name="BasicExample" />
+                </gallery:ShowCaseItem>
+                <gallery:ShowCaseItem Title="Arc UI comparison" SourceKey="arc">
+                    <ContentControl x:Name="ArcExample" />
+                </gallery:ShowCaseItem>
+                <gallery:ShowCaseItem Title="Sizes" SourceKey="sizes" IsOccupyEntireRow="True">
+                    <ContentControl x:Name="SizeExample" />
+                </gallery:ShowCaseItem>
+                <gallery:ShowCaseItem Title="Danger and disabled" SourceKey="states">
+                    <ContentControl x:Name="StateExample" />
+                </gallery:ShowCaseItem>
+                <gallery:ShowCaseItem Title="Content and icons" SourceKey="content">
+                    <StackPanel Spacing="{atom:SharedTokenResource SpacingSM}">
+                        <atom:SplitButton Content="Default indicator">
+                            <atom:SplitButton.Flyout>
+                                <atom:MenuFlyout>
+                                    <atom:MenuItem Header="Save a copy" />
+                                </atom:MenuFlyout>
+                            </atom:SplitButton.Flyout>
+                        </atom:SplitButton>
+                        <atom:SplitButton Content="Export" IsPrimaryButtonType="True"
+                                          Icon="{antd:AntDesignIconProvider Kind=ExportOutlined}"
+                                          OpenIndicator="{antd:AntDesignIconProvider Kind=DownOutlined}">
+                            <atom:SplitButton.ContentTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" FontWeight="SemiBold" />
+                                </DataTemplate>
+                            </atom:SplitButton.ContentTemplate>
+                            <atom:SplitButton.Flyout>
+                                <atom:MenuFlyout>
+                                    <atom:MenuItem Header="Export as PDF" />
+                                </atom:MenuFlyout>
+                            </atom:SplitButton.Flyout>
+                        </atom:SplitButton>
+                    </StackPanel>
+                </gallery:ShowCaseItem>
+                <gallery:ShowCaseItem Title="Commands and keyboard" SourceKey="commands" IsOccupyEntireRow="True">
+                    <ContentControl x:Name="CommandExample" />
+                </gallery:ShowCaseItem>
+                <gallery:ShowCaseItem Title="Trigger and placement" SourceKey="flyout" IsOccupyEntireRow="True">
+                    <ContentControl x:Name="FlyoutExample" />
+                </gallery:ShowCaseItem>
+                <gallery:ShowCaseItem Title="Motion" SourceKey="motion" IsOccupyEntireRow="True">
+                    <ContentControl x:Name="MotionExample" />
+                </gallery:ShowCaseItem>
+                <gallery:ShowCaseItem Title="Scoped semantic styles" SourceKey="parts" IsOccupyEntireRow="True">
+                    <WrapPanel ItemSpacing="{atom:SharedTokenResource SpacingSM}"
+                               LineSpacing="{atom:SharedTokenResource SpacingSM}">
+                        <atom:SplitButton Classes="semantic-example" Content="Styled menu">
+                            <atom:SplitButton.Styles>
+                                <Style Selector="atom|SplitButton.semantic-example">
+                                    <atom:SplitButtonPrimaryStyle x:SetterTargetType="atom:Button">
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </atom:SplitButtonPrimaryStyle>
+                                    <atom:SplitButtonSecondaryStyle x:SetterTargetType="atom:Button">
+                                        <Setter Property="Foreground" Value="{atom:SharedTokenResource ColorLink}" />
+                                    </atom:SplitButtonSecondaryStyle>
+                                    <atom:SplitButtonPopupRootStyle x:SetterTargetType="atom:ArrowDecoratedBox">
+                                        <Setter Property="BorderBrush" Value="{atom:SharedTokenResource ColorPrimaryBorder}" />
+                                    </atom:SplitButtonPopupRootStyle>
+                                    <atom:SplitButtonItemTitleStyle x:SetterTargetType="ContentPresenter">
+                                        <Setter Property="FontWeight" Value="Bold" />
+                                    </atom:SplitButtonItemTitleStyle>
+                                    <atom:SplitButtonItemStyle x:SetterTargetType="atom:MenuItem">
+                                        <Setter Property="Foreground" Value="{atom:SharedTokenResource ColorLink}" />
+                                    </atom:SplitButtonItemStyle>
+                                    <atom:SplitButtonItemContentStyle x:SetterTargetType="ContentPresenter">
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </atom:SplitButtonItemContentStyle>
+                                    <atom:SplitButtonItemIconStyle x:SetterTargetType="atom:IconPresenter">
+                                        <Setter Property="IconBrush" Value="{atom:SharedTokenResource ColorPrimary}" />
+                                    </atom:SplitButtonItemIconStyle>
+                                </Style>
+                            </atom:SplitButton.Styles>
+                            <atom:SplitButton.Flyout>
+                                <atom:MenuFlyout>
+                                    <atom:MenuItemGroup Header="Draft">
+                                        <atom:MenuItem Header="Save a copy" Icon="{antd:AntDesignIconProvider Kind=CopyOutlined}" />
+                                    </atom:MenuItemGroup>
+                                </atom:MenuFlyout>
+                            </atom:SplitButton.Flyout>
+                        </atom:SplitButton>
+                        <atom:SplitButton Content="Default menu">
+                            <atom:SplitButton.Flyout>
+                                <atom:MenuFlyout>
+                                    <atom:MenuItemGroup Header="Draft">
+                                        <atom:MenuItem Header="Save a copy" Icon="{antd:AntDesignIconProvider Kind=CopyOutlined}" />
+                                    </atom:MenuItemGroup>
+                                </atom:MenuFlyout>
+                            </atom:SplitButton.Flyout>
+                        </atom:SplitButton>
+                    </WrapPanel>
+                </gallery:ShowCaseItem>
+            </gallery:ShowCasePanel>
+        </atom:ThemeConfigProvider>
+    </gallery:GalleryShowCaseHost>
+</UserControl>

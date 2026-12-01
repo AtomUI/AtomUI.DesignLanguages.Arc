@@ -1,0 +1,330 @@
+<!-- Community layout and artwork adapted from the AtomUI Int Gallery. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:atom="https://atomui.net"
+             xmlns:community="using:ThemeArcGallery.Features.Community"
+             x:Class="ThemeArcGallery.Features.Community.CommunityPageView" x:ClassModifier="internal">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="CommunityPageBackground">#F7F8FA</SolidColorBrush>
+                    <SolidColorBrush x:Key="CommunityCardBackground">#FFFFFF</SolidColorBrush>
+                    <SolidColorBrush x:Key="CommunityText">#000000</SolidColorBrush>
+                    <SolidColorBrush x:Key="CommunitySecondaryText">#6C707E</SolidColorBrush>
+                    <SolidColorBrush x:Key="CommunityVisionBackground">#F4F8FF</SolidColorBrush>
+                    <SolidColorBrush x:Key="CommunityMissionBackground">#FAFBFD</SolidColorBrush>
+                    <SolidColorBrush x:Key="CommunityAccent">#1172F0</SolidColorBrush>
+                    <SolidColorBrush x:Key="CommunityAccentBorder">#BDD7FF</SolidColorBrush>
+                    <SolidColorBrush x:Key="CommunityLink">#1D60C4</SolidColorBrush>
+                    <BoxShadows x:Key="CommunityCardShadow">0 1 3 0 #14000000</BoxShadows>
+                    <x:String x:Key="CommunityAtomLogo">avares://ThemeArcGallery/Assets/Community/atom-innovation-logo.svg</x:String>
+                    <x:String x:Key="CommunityIncubationLogo">avares://ThemeArcGallery/Assets/Community/TLAIC.svg</x:String>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="CommunityPageBackground">#2B2D30</SolidColorBrush>
+                    <SolidColorBrush x:Key="CommunityCardBackground">#1E1F22</SolidColorBrush>
+                    <SolidColorBrush x:Key="CommunityText">#DFE1E5</SolidColorBrush>
+                    <SolidColorBrush x:Key="CommunitySecondaryText">#9DA0A8</SolidColorBrush>
+                    <SolidColorBrush x:Key="CommunityVisionBackground">#25344D</SolidColorBrush>
+                    <SolidColorBrush x:Key="CommunityMissionBackground">#25272A</SolidColorBrush>
+                    <SolidColorBrush x:Key="CommunityAccent">#6BA2FF</SolidColorBrush>
+                    <SolidColorBrush x:Key="CommunityAccentBorder">#3D5A87</SolidColorBrush>
+                    <SolidColorBrush x:Key="CommunityLink">#8CB5FF</SolidColorBrush>
+                    <BoxShadows x:Key="CommunityCardShadow">0 1 3 0 #40000000</BoxShadows>
+                    <x:String x:Key="CommunityAtomLogo">avares://ThemeArcGallery/Assets/Community/atom-innovation-logo-white.svg</x:String>
+                    <x:String x:Key="CommunityIncubationLogo">avares://ThemeArcGallery/Assets/Community/TLAIC-white.svg</x:String>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Border.community-card">
+            <Setter Property="Background" Value="{DynamicResource CommunityCardBackground}" />
+            <Setter Property="BoxShadow" Value="{DynamicResource CommunityCardShadow}" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="atom|TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{DynamicResource CommunityText}" />
+        </Style>
+        <Style Selector="atom|HyperLinkButton[SizeType=Middle]">
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Padding" Value="11,0" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="atom|HyperLinkButton[IsDanger=False]">
+            <Setter Property="Foreground" Value="{DynamicResource CommunityLink}" />
+            <Style Selector="^:pointerover">
+                <Setter Property="Foreground" Value="{DynamicResource CommunityAccent}" />
+            </Style>
+        </Style>
+        <Style Selector="atom|HyperLinkButton.community-icon-link">
+            <Setter Property="ContentTemplate">
+                <DataTemplate x:DataType="community:CommunityLinkLabel">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <atom:IconPresenter Icon="{Binding Icon}" Width="18" Height="18" VerticalAlignment="Center"
+                                            IconBrush="{Binding $parent[atom:HyperLinkButton].Foreground}" />
+                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </DataTemplate>
+            </Setter>
+        </Style>
+    </UserControl.Styles>
+
+    <atom:ScrollViewer Name="CommunityScrollViewer"
+                       Background="{DynamicResource CommunityPageBackground}"
+                       HorizontalScrollBarVisibility="Auto"
+                       VerticalScrollBarVisibility="Auto"
+                       AllowAutoHide="False">
+        <StackPanel Name="CommunityContent"
+                    MinWidth="800"
+                    Width="820"
+                    Margin="32"
+                    Spacing="18"
+                    HorizontalAlignment="Center">
+            <Border Name="CommunityAboutCard"
+                    Classes="community-card"
+                    Padding="20">
+                <Grid ColumnDefinitions="Auto,*"
+                      ColumnSpacing="24">
+                    <StackPanel Width="230"
+                                VerticalAlignment="Center">
+                        <Svg Name="AtomInnovationLogo"
+                             Path="{DynamicResource CommunityAtomLogo}"
+                             AutomationProperties.Name="Atom Innovation"
+                             Width="220"
+                             HorizontalAlignment="Left" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1"
+                                Spacing="14"
+                                VerticalAlignment="Center">
+                        <atom:TextBlock x:Name="AboutAtomUI"
+                                        FontSize="20"
+                                        FontWeight="Bold" />
+
+                        <StackPanel Spacing="8">
+                            <Border Background="{DynamicResource CommunityVisionBackground}"
+                                    CornerRadius="6"
+                                    Padding="12,10">
+                                <Grid ColumnDefinitions="Auto,*"
+                                      ColumnSpacing="10">
+                                    <atom:TextBlock x:Name="VisionLabel"
+                                                    Foreground="{DynamicResource CommunityAccent}"
+                                                    FontWeight="Bold" />
+                                    <atom:TextBlock Grid.Column="1"
+                                                    x:Name="VisionText"
+                                                    TextWrapping="Wrap"
+                                                    Foreground="{DynamicResource CommunityText}" />
+                                </Grid>
+                            </Border>
+
+                            <Border Background="{DynamicResource CommunityMissionBackground}"
+                                    CornerRadius="6"
+                                    Padding="12,10">
+                                <Grid ColumnDefinitions="Auto,*"
+                                      ColumnSpacing="10">
+                                    <atom:TextBlock x:Name="MissionLabel"
+                                                    Foreground="{DynamicResource CommunityText}"
+                                                    FontWeight="Bold" />
+                                    <atom:TextBlock Grid.Column="1"
+                                                    x:Name="MissionText"
+                                                    TextWrapping="Wrap"
+                                                    Foreground="{DynamicResource CommunitySecondaryText}" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <WrapPanel ItemSpacing="6" LineSpacing="4">
+                            <atom:HyperLinkButton x:Name="HomePage" Classes="community-icon-link"
+                                                  NavigateUri="https://www.atomui.net" />
+                            <atom:HyperLinkButton x:Name="CommunityGiteeLink" Classes="community-icon-link"
+                                                  NavigateUri="https://gitee.com/chinware/atomui" />
+                            <atom:HyperLinkButton x:Name="CommunityAtomUIGitHubLink" Classes="community-icon-link"
+                                                  NavigateUri="https://github.com/chinware/atomui" />
+                            <atom:HyperLinkButton x:Name="ArcRepo" Classes="community-icon-link"
+                                                  NavigateUri="https://github.com/AtomUI/AtomUI.DesignLanguages.Arc" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Name="CommunityIncubationCard"
+                    Classes="community-card"
+                    Padding="24">
+                <Grid MinHeight="188"
+                      ColumnDefinitions="220,*"
+                      ColumnSpacing="32">
+                    <Svg Name="TLAICIncubationLogo"
+                         Path="{DynamicResource CommunityIncubationLogo}"
+                         AutomationProperties.Name="TLAIC"
+                         Width="210"
+                         VerticalAlignment="Center"
+                         HorizontalAlignment="Left" />
+
+                    <StackPanel Grid.Column="1"
+                                Spacing="16"
+                                VerticalAlignment="Center">
+                        <StackPanel Spacing="6">
+                            <atom:TextBlock x:Name="IncubationEyebrow"
+                                            FontSize="12"
+                                            FontWeight="Bold"
+                                            Foreground="{DynamicResource CommunityAccent}" />
+                            <atom:TextBlock x:Name="IncubationTitle"
+                                            FontSize="22"
+                                            FontWeight="Bold"
+                                            LineHeight="28"
+                                            TextWrapping="Wrap"
+                                            Foreground="{DynamicResource CommunityText}" />
+                            <atom:TextBlock x:Name="IncubationDescription"
+                                            FontSize="13"
+                                            LineHeight="20"
+                                            TextWrapping="Wrap"
+                                            Foreground="{DynamicResource CommunitySecondaryText}" />
+                        </StackPanel>
+
+                        <Grid ColumnDefinitions="*,*,*"
+                              ColumnSpacing="16">
+                            <StackPanel Spacing="4">
+                                <Border Height="1"
+                                        Background="{DynamicResource CommunityAccentBorder}" />
+                                <atom:TextBlock Text="01"
+                                                FontSize="12"
+                                                FontWeight="Bold"
+                                                Foreground="{DynamicResource CommunityAccent}" />
+                                <atom:TextBlock x:Name="IncubationPointOpenSource"
+                                                FontSize="14"
+                                                FontWeight="Bold"
+                                                TextWrapping="Wrap"
+                                                Foreground="{DynamicResource CommunityText}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1"
+                                        Spacing="4">
+                                <Border Height="1"
+                                        Background="{DynamicResource CommunityAccentBorder}" />
+                                <atom:TextBlock Text="02"
+                                                FontSize="12"
+                                                FontWeight="Bold"
+                                                Foreground="{DynamicResource CommunityAccent}" />
+                                <atom:TextBlock x:Name="IncubationPointEcosystem"
+                                                FontSize="14"
+                                                FontWeight="Bold"
+                                                TextWrapping="Wrap"
+                                                Foreground="{DynamicResource CommunityText}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2"
+                                        Spacing="4">
+                                <Border Height="1"
+                                        Background="{DynamicResource CommunityAccentBorder}" />
+                                <atom:TextBlock Text="03"
+                                                FontSize="12"
+                                                FontWeight="Bold"
+                                                Foreground="{DynamicResource CommunityAccent}" />
+                                <atom:TextBlock x:Name="IncubationPointLicense"
+                                                FontSize="14"
+                                                FontWeight="Bold"
+                                                TextWrapping="Wrap"
+                                                Foreground="{DynamicResource CommunityText}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="*,*,*,*"
+                  ColumnSpacing="12"
+                  Margin="0,4,0,0">
+                <Border Classes="community-card"
+                        Padding="16">
+                    <StackPanel Spacing="10">
+                        <atom:TextBlock x:Name="WeChatOfficial"
+                                        FontSize="15"
+                                        FontWeight="Bold"
+                                        HorizontalAlignment="Center"
+                                        TextAlignment="Center"
+                                        TextWrapping="Wrap" />
+                        <Image Source="/Assets/Community/qinware-wechatpress.png"
+                               AutomationProperties.Name="WeChat Press"
+                               HorizontalAlignment="Center"
+                               Width="144" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1"
+                        Classes="community-card"
+                        Padding="16">
+                    <StackPanel Spacing="10">
+                        <atom:TextBlock x:Name="TelegramGroup"
+                                        FontSize="15"
+                                        FontWeight="Bold"
+                                        HorizontalAlignment="Center"
+                                        TextAlignment="Center"
+                                        TextWrapping="Wrap" />
+                        <Image Source="/Assets/Community/atomui-telegram.png"
+                               AutomationProperties.Name="Telegram"
+                               HorizontalAlignment="Center"
+                               Width="144" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2"
+                        Classes="community-card"
+                        Padding="16">
+                    <StackPanel Spacing="10">
+                        <atom:TextBlock x:Name="WeChatGroup"
+                                        FontSize="15"
+                                        FontWeight="Bold"
+                                        HorizontalAlignment="Center"
+                                        TextAlignment="Center"
+                                        TextWrapping="Wrap" />
+                        <Image Source="/Assets/Community/atomui-wechat.png"
+                               AutomationProperties.Name="WeChat Group"
+                               HorizontalAlignment="Center"
+                               Width="144" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="3"
+                        Classes="community-card"
+                        Padding="16">
+                    <StackPanel Spacing="10">
+                        <atom:TextBlock x:Name="QQGroup"
+                                        FontSize="15"
+                                        FontWeight="Bold"
+                                        HorizontalAlignment="Center"
+                                        TextAlignment="Center"
+                                        TextWrapping="Wrap" />
+                        <Image Source="/Assets/Community/atomui-qq.png"
+                               AutomationProperties.Name="QQ Group"
+                               HorizontalAlignment="Center"
+                               Width="144" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Name="CommunityNoticesCard"
+                    Classes="community-card"
+                    Padding="18">
+                <StackPanel Spacing="8">
+                    <atom:TextBlock x:Name="NoticesTitle"
+                                    FontSize="15"
+                                    FontWeight="Bold" />
+                    <atom:TextBlock x:Name="NoticesDescription"
+                                    Foreground="{DynamicResource CommunitySecondaryText}"
+                                    TextWrapping="Wrap" />
+                    <WrapPanel ItemSpacing="12" LineSpacing="4">
+                        <atom:HyperLinkButton Content="Arc UI"
+                                              NavigateUri="https://uiarc.dev/" />
+                        <atom:HyperLinkButton Content="Apache 2.0"
+                                              NavigateUri="https://www.apache.org/licenses/LICENSE-2.0" />
+                        <atom:HyperLinkButton x:Name="InterLicenseLink"
+                                              NavigateUri="https://github.com/rsms/inter/blob/master/LICENSE.txt" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </atom:ScrollViewer>
+</UserControl>

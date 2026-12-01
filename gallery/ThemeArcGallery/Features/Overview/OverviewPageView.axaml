@@ -1,0 +1,105 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:atom="https://atomui.net"
+             xmlns:arc="using:AtomUI.DesignLanguages.Arc"
+             xmlns:icons="https://atomui.net/icons/antdesign"
+             xmlns:overview="using:ThemeArcGallery.Features.Overview"
+             x:Class="ThemeArcGallery.Features.Overview.OverviewPageView" x:ClassModifier="internal">
+    <UserControl.Styles>
+        <Style Selector="Border.overview-card">
+            <Setter Property="Background" Value="{atom:SharedTokenResource ColorBgContainer}" />
+            <Setter Property="BorderBrush" Value="{atom:SharedTokenResource ColorBorderSecondary}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+        </Style>
+    </UserControl.Styles>
+    <atom:ScrollViewer x:Name="OverviewScroll" Background="{atom:SharedTokenResource ColorFillQuaternary}"
+                       HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" AllowAutoHide="False">
+        <StackPanel x:Name="OverviewContent" MaxWidth="820" Margin="24,32" Spacing="24"
+                    SizeChanged="OverviewContentOnSizeChanged">
+            <Border ClipToBounds="True" CornerRadius="12">
+                <Image x:Name="BannerImage" Stretch="Uniform"
+                       AutomationProperties.Name="AtomUI Arc, Arc UI design language for AtomUI" />
+            </Border>
+
+            <Border Classes="overview-card" Padding="20">
+                <StackPanel Spacing="14">
+                    <WrapPanel ItemSpacing="8" LineSpacing="8">
+                        <TextBlock x:Name="InstallHeading" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" />
+                        <atom:Tag Text=".NET 8.0" TagColor="blue" VerticalAlignment="Center" />
+                        <atom:Tag Text=".NET 10" TagColor="blue" VerticalAlignment="Center" />
+                        <atom:Tag Text=".NET 11" TagColor="blue" VerticalAlignment="Center" />
+                        <atom:Tag x:Name="AtomUIVersionTag" TagColor="geekblue" VerticalAlignment="Center" />
+                    </WrapPanel>
+                    <TextBlock x:Name="InstallDescription" TextWrapping="Wrap"
+                               Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
+                    <WrapPanel ItemSpacing="14" LineSpacing="8">
+                        <atom:CheckBox x:Name="DesktopCoreCheck" IsChecked="True" IsEnabled="False" />
+                        <atom:CheckBox x:Name="IncludeColorPicker" Content="+ ColorPicker" IsChecked="True" />
+                        <atom:CheckBox x:Name="IncludeDataGrid" Content="+ DataGrid" IsChecked="True" />
+                        <atom:CheckBox x:Name="IncludeInter" Content="+ Inter" IsChecked="True" />
+                    </WrapPanel>
+                    <atom:TabStrip x:Name="InstallTabs" SelectedIndex="0">
+                        <atom:TabStripItem Content=".NET CLI" />
+                        <atom:TabStripItem Content="PackageReference" />
+                        <atom:TabStripItem x:Name="PackageManagerTab" />
+                        <atom:TabStripItem x:Name="QuickStartTab" />
+                    </atom:TabStrip>
+                    <Border Padding="14" CornerRadius="8" BorderThickness="1"
+                            BorderBrush="{atom:SharedTokenResource ColorBorder}">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                            <SelectableTextBlock x:Name="InstallCode" VerticalAlignment="Top"
+                                                 FontFamily="{x:Static arc:ArcTypography.Code}"
+                                                 FontSize="13" LineHeight="22" TextWrapping="Wrap" />
+                            <atom:Button x:Name="CopyInstallButton" Grid.Column="1" ButtonType="Primary"
+                                         VerticalAlignment="Top" Click="CopyInstallOnClick"
+                                         Icon="{icons:AntDesignIconProvider Kind=CopyOutlined}" />
+                        </Grid>
+                    </Border>
+                    <TextBlock x:Name="InstallStatus" IsVisible="False" TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Polite"
+                               Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <TextBlock x:Name="LearningHeading" FontSize="16" FontWeight="Bold" TextWrapping="Wrap" />
+                        <TextBlock x:Name="LearningDescription" TextWrapping="Wrap"
+                                   Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
+                    </StackPanel>
+                    <ContentControl x:Name="SearchHost" Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0" />
+                </Grid>
+                <ItemsControl x:Name="LearningLinks" SizeChanged="LearningLinksOnSizeChanged">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="2" RowSpacing="14" ColumnSpacing="14" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="overview:OverviewLearningLink">
+                            <Border Classes="overview-card" Padding="16">
+                                <Grid ColumnDefinitions="Auto,*" RowDefinitions="*,Auto" ColumnSpacing="14" RowSpacing="4">
+                                    <Border Width="44" Height="44" CornerRadius="8" VerticalAlignment="Top"
+                                            Background="{atom:SharedTokenResource ColorInfoBg}">
+                                        <atom:IconPresenter Icon="{Binding Icon}" IconBrush="{atom:SharedTokenResource ColorInfo}"
+                                                            Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Spacing="4">
+                                        <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="Bold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap"
+                                                   Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
+                                    </StackPanel>
+                                    <atom:Button Grid.Row="1" Grid.Column="1" ButtonType="Link" HorizontalAlignment="Left"
+                                                 AutomationProperties.Name="{Binding Title}" Content="{Binding OpenText}"
+                                                 Icon="{icons:AntDesignIconProvider Kind=ArrowRightOutlined}" Click="OpenLearningLinkOnClick" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </StackPanel>
+    </atom:ScrollViewer>
+</UserControl>

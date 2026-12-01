@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:atom="https://atomui.net"
+             xmlns:arc="using:AtomUI.DesignLanguages.Arc"
+             xmlns:gallery="https://atomui.net/toolkits/gallery-base"
+             xmlns:local="using:ThemeArcGallery"
+             x:Class="ThemeArcGallery.GalleryPageView" x:ClassModifier="internal">
+    <UserControl.Styles>
+        <Style Selector="gallery|GalleryShowCaseHeader#ShowcaseHeader /template/ atom|TextBlock#PART_TitleText">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="MaxWidth"
+                    Value="{Binding $parent[gallery:GalleryShowCaseHeader].Bounds.Width, Converter={x:Static local:GalleryPageView.ShowcaseTitleWidth}}" />
+        </Style>
+    </UserControl.Styles>
+    <Grid>
+        <ContentControl x:Name="OverviewHost" IsVisible="False" />
+        <ContentControl x:Name="CommunityHost" IsVisible="False" />
+        <ContentControl x:Name="DedicatedShowcaseHost" IsVisible="False" />
+        <atom:ScrollViewer x:Name="ExampleScroll" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <gallery:GalleryShowCaseHeader x:Name="ShowcaseHeader" Status="Arc UI" StatusTagColor="geekblue" />
+                <StackPanel Margin="28,0,28,28" Spacing="18">
+                    <ContentControl x:Name="PagePreview" IsVisible="False" />
+                    <Border x:Name="CodePanel" Padding="16" CornerRadius="26"
+                            BorderThickness="1" BorderBrush="{atom:SharedTokenResource ColorBorder}"
+                            Background="{atom:SharedTokenResource ColorBgContainer}">
+                        <Grid RowDefinitions="Auto,Auto" RowSpacing="12">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                                <TextBlock x:Name="CodeHeading" Text="Example code" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock x:Name="ServiceStatus" Grid.Column="1" VerticalAlignment="Center"
+                                           Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
+                                <atom:Button x:Name="CopyCodeButton" Grid.Column="2" Content="Copy code" />
+                            </Grid>
+                            <atom:TabControl x:Name="CodeTabs" Grid.Row="1">
+                                <atom:TabItem x:Name="AxamlTab" Header="AXAML">
+                                    <SelectableTextBlock x:Name="AxamlCode" Margin="4,14,4,12"
+                                                         FontFamily="{x:Static arc:ArcTypography.Code}"
+                                                         FontSize="13" TextWrapping="Wrap" />
+                                </atom:TabItem>
+                                <atom:TabItem x:Name="CSharpTab" Header="C#">
+                                    <SelectableTextBlock x:Name="CSharpCode" Margin="4,14,4,12"
+                                                         FontFamily="{x:Static arc:ArcTypography.Code}"
+                                                         FontSize="13" TextWrapping="Wrap" />
+                                </atom:TabItem>
+                            </atom:TabControl>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </atom:ScrollViewer>
+    </Grid>
+</UserControl>
