@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="../../build/PackageMetaInfo.props" />
+    <PropertyGroup>
+        <TargetFrameworks>$(ArcTargetFrameworks)</TargetFrameworks>
+        <Description>Shared controls, primitives, and behaviors specific to the Arc design language for AtomUI.</Description>
+        <AtomUIRegistrationPackageId>$(AssemblyName)</AtomUIRegistrationPackageId>
+        <AtomUIGenerateControlThemeAssetResources>true</AtomUIGenerateControlThemeAssetResources>
+        <AtomUIThemeConsumptionAnalysis>true</AtomUIThemeConsumptionAnalysis>
+        <WarningsAsErrors>$(WarningsAsErrors);ATOMUIGEN041;ATOMUIGEN042;ATOMUIGEN043;ATOMUIGEN044;ATOMUIGEN045;ATOMUIGEN047</WarningsAsErrors>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="AtomUI.Controls" />
+        <PackageReference Include="AtomUI.Generator" PrivateAssets="all" />
+        <None Include="../../licenses/arc-library.txt" Pack="true" PackagePath="Licenses/arc-library.txt" />
+    </ItemGroup>
+</Project>

@@ -1,6 +1,8 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/AtomUI.DesignLanguages.Arc/AtomUI.DesignLanguages.Arc.csproj" />
+    <Project Path="src/AtomUI.Controls.Arc/AtomUI.Controls.Arc.csproj" />
+    <Project Path="src/AtomUI.Desktop.Controls.Arc/AtomUI.Desktop.Controls.Arc.csproj" />
     <Project Path="src/AtomUI.Controls.Themes.Arc/AtomUI.Controls.Themes.Arc.csproj" />
     <Project Path="src/AtomUI.Desktop.Controls.Themes.Arc/AtomUI.Desktop.Controls.Themes.Arc.csproj" />
     <Project Path="src/AtomUI.Desktop.Controls.ColorPicker.Themes.Arc/AtomUI.Desktop.Controls.ColorPicker.Themes.Arc.csproj" />

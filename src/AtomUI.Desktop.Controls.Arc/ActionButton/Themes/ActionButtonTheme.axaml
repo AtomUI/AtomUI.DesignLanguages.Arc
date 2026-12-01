@@ -1,0 +1,110 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:atom="https://atomui.net"
+                    xmlns:antd="https://atomui.net/icons/antdesign"
+                    x:ClassModifier="internal">
+    <ControlTheme x:Key="{x:Type atom:ActionButton}" TargetType="atom:ActionButton">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="UseLayoutRounding" Value="False" />
+        <Setter Property="MinHeight" Value="{atom:ActionButtonTokenResource ControlHeight}" />
+        <Setter Property="FontSize" Value="{atom:ActionButtonTokenResource FontSize}" />
+        <Setter Property="FontWeight" Value="{atom:ActionButtonTokenResource LabelWeight}" />
+        <Setter Property="Padding" Value="{atom:ActionButtonTokenResource ContentPadding}" />
+        <Setter Property="CornerRadius" Value="{atom:ActionButtonTokenResource BorderRadius}" />
+        <Setter Property="BorderThickness" Value="{atom:ActionButtonTokenResource FrameBorderThickness}" />
+        <Setter Property="BorderBrush" Value="{atom:ActionButtonTokenResource ColorBgSolid}" />
+        <Setter Property="Background" Value="{atom:ActionButtonTokenResource ColorBgSolid}" />
+        <Setter Property="Foreground" Value="{atom:ActionButtonTokenResource ColorTextLightSolid}" />
+        <Setter Property="IsMotionEnabled" Value="{atom:ActionButtonTokenResource EnableMotion}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="PART_Surface"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}" ClipToBounds="True">
+                        <Border.RenderTransform>
+                            <ScaleTransform />
+                        </Border.RenderTransform>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{atom:ActionButtonTokenResource SpacingXS}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Grid Name="PART_LabelSlot" MinHeight="{atom:ActionButtonTokenResource LabelMinHeight}" ClipToBounds="True">
+                                <Canvas IsHitTestVisible="False">
+                                    <TextBlock Name="PART_ExitingLabel" IsVisible="False"
+                                               AutomationProperties.AccessibilityView="Raw" />
+                                </Canvas>
+                                <TextBlock Name="PART_Label" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                    <TextBlock.RenderTransform>
+                                        <TranslateTransform />
+                                    </TextBlock.RenderTransform>
+                                </TextBlock>
+                            </Grid>
+                            <Grid Grid.Column="1" Width="{atom:ActionButtonTokenResource GlyphSize}"
+                                  Height="{atom:ActionButtonTokenResource GlyphSize}" VerticalAlignment="Center"
+                                  IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                                <Border Name="PART_Arrow" Classes="action-glyph active-glyph">
+                                    <Border.RenderTransform>
+                                        <TranslateTransform />
+                                    </Border.RenderTransform>
+                                    <antd:ArrowRightOutlined
+                                        Width="{atom:ActionButtonTokenResource GlyphSize}"
+                                        Height="{atom:ActionButtonTokenResource GlyphSize}"
+                                        StrokeBrush="{TemplateBinding Foreground}" />
+                                </Border>
+                                <Border Name="PART_SpinnerLayer" Classes="action-glyph">
+                                    <Border.RenderTransform>
+                                        <ScaleTransform />
+                                    </Border.RenderTransform>
+                                    <Arc Name="PART_Spinner" Width="{atom:ActionButtonTokenResource SpinnerSize}"
+                                          Height="{atom:ActionButtonTokenResource SpinnerSize}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          SweepAngle="{atom:ActionButtonTokenResource SpinnerSweepAngle}"
+                                          Stroke="{TemplateBinding Foreground}"
+                                          StrokeThickness="{atom:ActionButtonTokenResource SpinnerStrokeWidth}">
+                                        <Arc.RenderTransform>
+                                            <RotateTransform />
+                                        </Arc.RenderTransform>
+                                    </Arc>
+                                </Border>
+                                <Border Name="PART_Check" Classes="action-glyph">
+                                    <Border.RenderTransform>
+                                        <ScaleTransform />
+                                    </Border.RenderTransform>
+                                    <antd:CheckOutlined
+                                        Width="{atom:ActionButtonTokenResource GlyphSize}"
+                                        Height="{atom:ActionButtonTokenResource GlyphSize}"
+                                        StrokeBrush="{TemplateBinding Foreground}" />
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                    <Border Name="FocusRing" CornerRadius="{TemplateBinding CornerRadius}"
+                            BorderThickness="{atom:ActionButtonTokenResource FocusVisualBorderThickness}"
+                            BorderBrush="{atom:ActionButtonTokenResource ColorFocusBorder}"
+                            IsHitTestVisible="False" IsVisible="False" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ Border.action-glyph:not(.active-glyph)">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="^:mouse-over:not(:disabled) /template/ Border#PART_Surface">
+            <Setter Property="BoxShadow" Value="{atom:ActionButtonTokenResource BoxShadows}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#FocusRing">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:action-pending">
+            <Setter Property="Cursor" Value="Wait" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Cursor" Value="No" />
+        </Style>
+        <Style Selector="^:disabled:not(:action-pending)">
+            <Setter Property="Opacity" Value="{atom:ActionButtonTokenResource DisabledOpacity}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>
