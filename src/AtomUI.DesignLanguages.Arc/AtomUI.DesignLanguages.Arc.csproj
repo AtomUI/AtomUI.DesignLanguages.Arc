@@ -8,5 +8,6 @@
     <ItemGroup>
         <PackageReference Include="AtomUI.Core" />
         <PackageReference Include="AtomUI.Generator" PrivateAssets="all" />
+        <None Include="../../licenses/arc-library.txt" Pack="true" PackagePath="Licenses/arc-library.txt" />
     </ItemGroup>
 </Project>
