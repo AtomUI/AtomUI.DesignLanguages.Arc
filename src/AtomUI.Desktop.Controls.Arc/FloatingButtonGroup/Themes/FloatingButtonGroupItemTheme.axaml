@@ -1,0 +1,82 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:atom="https://atomui.net"
+                    x:ClassModifier="internal">
+    <ControlTheme x:Key="{x:Type atom:FloatingButtonGroupItem}" TargetType="atom:FloatingButtonGroupItem"
+                  x:DataType="atom:FloatingButtonGroupItem">
+        <Setter Property="Background" Value="{atom:FloatingButtonGroupTokenResource TileColor}" />
+        <Setter Property="CornerRadius" Value="{atom:FloatingButtonGroupTokenResource ItemRadius}" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="atom:ToolTip.Tip" Value="{CompiledBinding ToolTipText, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="atom:ToolTip.Placement" Value="{CompiledBinding EffectiveToolTipPlacement, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="atom:ToolTip.IsUseOverlayHost" Value="True" />
+        <Setter Property="atom:ToolTip.IsArrowVisible" Value="False" />
+        <Setter Property="atom:ToolTip.MarginToAnchor" Value="{atom:FloatingButtonGroupTokenResource SpacingXS}" />
+        <Setter Property="atom:ToolTip.ShowOnDisabled" Value="True" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel Background="Transparent">
+                    <Border Background="{TemplateBinding Background}"
+                            Padding="{TemplateBinding ContentPadding}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                        <Panel Name="PART_LabelSlot" ClipToBounds="True"
+                               HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <StackPanel Name="PART_PressContent" Orientation="Horizontal"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        Spacing="{atom:FloatingButtonGroupTokenResource ItemContentSpacing}">
+                                <ContentPresenter Name="PART_Icon" Classes.semantic-icon="True"
+                                                  Width="{atom:FloatingButtonGroupTokenResource IconSize}"
+                                                  Height="{atom:FloatingButtonGroupTokenResource IconSize}"
+                                                  VerticalAlignment="Center"
+                                                  IsVisible="{TemplateBinding ShowIcon}" IsHitTestVisible="False"
+                                                  AutomationProperties.AccessibilityView="Raw">
+                                    <atom:IconPresenter Icon="{CompiledBinding $parent[atom:FloatingButtonGroupItem].Icon}"
+                                                        IconBrush="{CompiledBinding $parent[atom:FloatingButtonGroupItem].Foreground}" />
+                                </ContentPresenter>
+                                <ContentPresenter Name="PART_Content" Classes.semantic-content="True"
+                                                  Content="{TemplateBinding DisplayContent}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  LetterSpacing="{TemplateBinding LetterSpacing}"
+                                                  IsVisible="{TemplateBinding ShowContent}"
+                                                  HorizontalContentAlignment="Center"
+                                                  VerticalContentAlignment="Center">
+                                    <ContentPresenter.RenderTransform><TranslateTransform /></ContentPresenter.RenderTransform>
+                                    <ContentPresenter.Effect><BlurEffect Radius="0" /></ContentPresenter.Effect>
+                                </ContentPresenter>
+                            </StackPanel>
+                            <Canvas IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                                <ContentPresenter Name="PART_PreviousLabel" LetterSpacing="{TemplateBinding LetterSpacing}" IsVisible="False" IsHitTestVisible="False"
+                                                  AutomationProperties.AccessibilityView="Raw">
+                                    <ContentPresenter.RenderTransform><TranslateTransform /></ContentPresenter.RenderTransform>
+                                    <ContentPresenter.Effect><BlurEffect Radius="0" /></ContentPresenter.Effect>
+                                </ContentPresenter>
+                            </Canvas>
+                        </Panel>
+                    </Border>
+                    <Border Name="PART_FocusRing" IsVisible="False" CornerRadius="{TemplateBinding CornerRadius}"
+                            BorderBrush="{atom:FloatingButtonGroupTokenResource FocusColor}" BorderThickness="{atom:FloatingButtonGroupTokenResource FrameThickness}"
+                            IsHitTestVisible="False" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:mode-active">
+            <Setter Property="Background" Value="{atom:FloatingButtonGroupTokenResource ModeActiveColor}" />
+        </Style>
+        <Style Selector="^:mode-active, ^:feedback-active">
+            <Setter Property="Foreground" Value="{atom:FloatingButtonGroupTokenResource ColorText}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:disabled, ^:action-disabled">
+            <Setter Property="Foreground" Value="{atom:FloatingButtonGroupTokenResource ColorTextTertiary}" />
+            <Setter Property="Opacity" Value="{atom:FloatingButtonGroupTokenResource DisabledOpacity}" />
+            <Setter Property="Cursor" Value="No" />
+        </Style>
+        <Style Selector="^:action-disabled">
+            <Setter Property="Focusable" Value="False" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

@@ -8,6 +8,15 @@
         <AtomUIThemeConsumptionAnalysis>true</AtomUIThemeConsumptionAnalysis>
         <WarningsAsErrors>$(WarningsAsErrors);ATOMUIGEN041;ATOMUIGEN042;ATOMUIGEN043;ATOMUIGEN044;ATOMUIGEN045;ATOMUIGEN047</WarningsAsErrors>
     </PropertyGroup>
+    <!-- Rider can read evaluated compiler inputs before Avalonia injects its XAML files. -->
+    <ItemGroup>
+        <AdditionalFiles Include="@(AvaloniaXaml)" SourceItemGroup="AvaloniaXaml" />
+    </ItemGroup>
+    <Target Name="RemoveEvaluatedAvaloniaAdditionalFiles" BeforeTargets="_InjectAvaloniaAdditionalFiles">
+        <ItemGroup>
+            <AdditionalFiles Remove="@(AvaloniaXaml)" />
+        </ItemGroup>
+    </Target>
     <ItemGroup>
         <PackageReference Include="AtomUI.Desktop.Controls" />
         <PackageReference Include="AtomUI.Icons.AntDesign" />

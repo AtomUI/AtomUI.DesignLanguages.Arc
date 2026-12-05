@@ -49,14 +49,15 @@ public sealed class GalleryIndexTests
             scene.Flush();
             await scene.Until(() => scene.Window.ActivePage?.ViewModel?.Page.Slug == identity);
             var page = scene.Window.ActivePage!;
-            var splitButtonShowcase = page.SplitButtonShowcase;
-            var header = splitButtonShowcase?.Header ?? page.FindControl<GalleryShowCaseHeader>("ShowcaseHeader")!;
+            var showcase = page.GetVisualDescendants().OfType<GalleryShowCaseHost>().SingleOrDefault();
+            var header = showcase?.Header as GalleryShowCaseHeader ?? page.FindControl<GalleryShowCaseHeader>("ShowcaseHeader")!;
             Assert.True(header.IsEffectivelyVisible && header.Bounds.Height > 0, identity);
             Assert.Equal(scene.Window.Label(page.ViewModel!.Page.Title), header.Title);
-            var preview = splitButtonShowcase?.Preview ?? page.FindControl<ContentControl>("PagePreview")!;
+            var preview = showcase?.GetVisualDescendants().OfType<ShowCasePanel>().SingleOrDefault() as Control
+                ?? page.FindControl<ContentControl>("PagePreview")!;
             Assert.True(preview.IsEffectivelyVisible && preview.Bounds.Width > 0 && preview.Bounds.Height > 0, identity);
             Assert.Null(page.FindControl<Button>("ReferenceButton"));
-            Assert.True(splitButtonShowcase is null
+            Assert.True(showcase is null
                 ? page.FindControl<Button>("CopyCodeButton")!.IsEffectivelyVisible
                 : preview.GetVisualDescendants().OfType<Control>()
                     .Any(button => button.Name == "PART_ShowSourceButton" && button.IsEffectivelyVisible), identity);
@@ -75,6 +76,27 @@ public sealed class GalleryIndexTests
         scene.Press(PhysicalKey.Enter);
         await scene.Until(() => scene.Window.ActivePage?.ViewModel?.Page.Slug == "desktop-selection");
         Assert.Single(scene.Controls<TreeSelect>());
+    }
+
+    [AvaloniaTheory]
+    [InlineData("button", "<atom:Button ")]
+    [InlineData("action-button", "<atom:ActionButton ")]
+    public async Task CatalogButtonPagesUseAFullRowShowcaseAndTheStandardSourceDrawer(string route, string sourceMarkup)
+    {
+        using var scene = new GalleryScenario(route);
+        var item = Assert.Single(scene.Controls<ShowCaseItem>());
+        var masonry = Assert.Single(item.GetVisualAncestors().OfType<ShowCaseMasonryPanel>());
+        Assert.True(item.IsOccupyEntireRow);
+        Assert.Equal(masonry.Bounds.Width, item.Bounds.Width, precision: 1);
+        var source = Assert.Single(item.GetVisualDescendants().OfType<Control>(),
+            button => button.Name == "PART_ShowSourceButton");
+        source.BringIntoView();
+        scene.Flush();
+        scene.Click(source);
+        await scene.Until(() => scene.Controls<Drawer>().Any(drawer => drawer.IsOpen && drawer.Title == item.Title));
+        var content = Assert.IsAssignableFrom<Control>(Assert.Single(scene.Controls<Drawer>(), drawer => drawer.IsOpen).Content);
+        await scene.Until(() => content.GetVisualDescendants().OfType<GalleryCodeViewer>()
+            .Any(viewer => viewer.CodeText?.Contains(sourceMarkup, StringComparison.Ordinal) == true));
     }
 
     [AvaloniaTheory]

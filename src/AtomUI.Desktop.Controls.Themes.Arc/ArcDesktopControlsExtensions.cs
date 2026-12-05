@@ -6,6 +6,8 @@ using AtomUI.Generated.AtomUIDesktopControlsThemesArc;
 using AtomUI.Theme;
 using AtomUI.Theme.Languages;
 
+[assembly: DesignLanguageThemePackage(typeof(ArcLanguage))]
+
 namespace AtomUI.Desktop.Controls.Themes.Arc;
 
 /// <summary>Registers Arc values for AtomUI desktop controls.</summary>
@@ -28,6 +30,7 @@ public static class ArcDesktopControlsExtensions
         }
         ArcMenuFlyoutPopupCorner.EnsureRegistered();
         ArcSegmentedPresentation.EnsureRegistered();
+        ArcButtonMotionPreference.EnsureRegistered();
         PackageMetadata.Definition.Ensure(language.Root);
         return language;
     }

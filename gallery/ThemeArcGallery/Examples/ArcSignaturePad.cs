@@ -14,8 +14,29 @@ public readonly record struct ArcInkPoint(Point Position, double Width);
 /// <summary>A signature surface with pointer capture, undo, and matching PNG and SVG export.</summary>
 public sealed class ArcSignaturePad : Control
 {
+    #region 公共属性定义
+
     public static readonly StyledProperty<ISolidColorBrush> InkProperty =
         AvaloniaProperty.Register<ArcSignaturePad, ISolidColorBrush>(nameof(Ink), Brushes.Black);
+
+    /// <summary>Brush used by the surface and both export formats.</summary>
+    public ISolidColorBrush Ink
+    {
+        get => GetValue(InkProperty);
+        set => SetValue(InkProperty, value);
+    }
+
+    /// <summary>Committed strokes in drawing order.</summary>
+    public IReadOnlyList<IReadOnlyList<ArcInkPoint>> Strokes { get; }
+
+    #endregion
+
+    #region 公共事件定义
+
+    /// <summary>Occurs when a completed stroke is added or removed.</summary>
+    public event EventHandler? StrokesChanged;
+
+    #endregion
 
     private readonly List<IReadOnlyList<ArcInkPoint>> _strokes = [];
     private readonly List<ArcInkPoint> _pending = [];
@@ -33,19 +54,6 @@ public sealed class ArcSignaturePad : Control
         ClipToBounds = true;
         Focusable = true;
     }
-
-    /// <summary>Brush used by the surface and both export formats.</summary>
-    public ISolidColorBrush Ink
-    {
-        get => GetValue(InkProperty);
-        set => SetValue(InkProperty, value);
-    }
-
-    /// <summary>Committed strokes in drawing order.</summary>
-    public IReadOnlyList<IReadOnlyList<ArcInkPoint>> Strokes { get; }
-
-    /// <summary>Occurs when a completed stroke is added or removed.</summary>
-    public event EventHandler? StrokesChanged;
 
     /// <summary>Removes the most recent committed stroke.</summary>
     public void Undo()

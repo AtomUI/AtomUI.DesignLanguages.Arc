@@ -1,0 +1,56 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:atom="https://atomui.net"
+                    x:ClassModifier="internal">
+    <ControlTheme x:Key="{x:Type atom:ExpandingButtonGroup}" TargetType="atom:ExpandingButtonGroup">
+        <Setter Property="Background" Value="{atom:ExpandingButtonGroupTokenResource ColorBgContainer}" />
+        <Setter Property="Foreground" Value="{atom:ExpandingButtonGroupTokenResource ColorTextSecondary}" />
+        <Setter Property="BorderBrush" Value="{atom:ExpandingButtonGroupTokenResource ColorBorder}" />
+        <Setter Property="BorderThickness" Value="{atom:ExpandingButtonGroupTokenResource TrayBorderThickness}" />
+        <Setter Property="Padding" Value="{atom:ExpandingButtonGroupTokenResource TrayPadding}" />
+        <Setter Property="CornerRadius" Value="{atom:ExpandingButtonGroupTokenResource Radius}" />
+        <Setter Property="FontSize" Value="{atom:ExpandingButtonGroupTokenResource ItemFontSize}" />
+        <Setter Property="LetterSpacing" Value="{atom:ExpandingButtonGroupTokenResource ItemLetterSpacing}" />
+        <Setter Property="ItemHeight" Value="{atom:ExpandingButtonGroupTokenResource ItemHeight}" />
+        <Setter Property="ItemSpacing" Value="{atom:ExpandingButtonGroupTokenResource ItemSpacing}" />
+        <Setter Property="IconSize" Value="{atom:ExpandingButtonGroupTokenResource ItemIconSize}" />
+        <Setter Property="IconInset" Value="{atom:ExpandingButtonGroupTokenResource IconInset}" />
+        <Setter Property="LabelGap" Value="{atom:ExpandingButtonGroupTokenResource LabelGap}" />
+        <Setter Property="EndInset" Value="{atom:ExpandingButtonGroupTokenResource EndInset}" />
+        <Setter Property="IsMotionEnabled" Value="{atom:ExpandingButtonGroupTokenResource EnableMotion}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal"
+                            Spacing="{CompiledBinding $parent[atom:ExpandingButtonGroup].ItemSpacing}"
+                            KeyboardNavigation.TabNavigation="Once" />
+            </ItemsPanelTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Classes.semantic-tray="True"
+                        Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <Panel>
+                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                        <Canvas IsHitTestVisible="False">
+                            <TextBlock Name="PART_Announcement" Opacity="0"
+                                       AutomationProperties.LiveSetting="Polite" />
+                        </Canvas>
+                    </Panel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^[SizeType=Small]">
+            <Setter Property="FontSize" Value="{atom:ExpandingButtonGroupTokenResource ItemFontSizeSM}" />
+            <Setter Property="LetterSpacing" Value="{atom:ExpandingButtonGroupTokenResource ItemLetterSpacingSM}" />
+            <Setter Property="ItemHeight" Value="{atom:ExpandingButtonGroupTokenResource ItemHeightSM}" />
+            <Setter Property="IconSize" Value="{atom:ExpandingButtonGroupTokenResource ItemIconSizeSM}" />
+            <Setter Property="IconInset" Value="{atom:ExpandingButtonGroupTokenResource IconInsetSM}" />
+            <Setter Property="LabelGap" Value="{atom:ExpandingButtonGroupTokenResource LabelGapSM}" />
+            <Setter Property="EndInset" Value="{atom:ExpandingButtonGroupTokenResource EndInsetSM}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

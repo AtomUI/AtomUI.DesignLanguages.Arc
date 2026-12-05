@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AtomUI.Toolkits.GalleryBase.Shell;
 using AtomUI.Toolkits.GalleryBase.Configuration;
@@ -8,6 +9,8 @@ using AtomUI.Toolkits.GalleryBase.Controls;
 using ReactiveUI;
 using ThemeArcGallery.Features.Community;
 using ThemeArcGallery.Features.Overview;
+using ThemeArcGallery.ShowCases.ButtonGroups;
+using ThemeArcGallery.ShowCases.Catalog;
 using ThemeArcGallery.ShowCases.SplitButtons;
 
 namespace ThemeArcGallery;
@@ -60,11 +63,18 @@ internal sealed partial class GalleryPageView : UserControl, IViewFor<ArcGallery
         _window = window;
         _window.Workspace.PropertyChanged += OnLanguageChanged;
         var preview = page.Preview?.Invoke(new GalleryPreviewContext(window, window.Services, _work.Token));
+        if (page.UseShowCaseItem && preview is not null)
+        {
+            var showcase = new CatalogShowcase(page, preview);
+            ConfigureShowcaseMetadata(page, showcase.Header);
+            preview = showcase;
+        }
         var isOverview = page.Slug == "start";
         var isCommunity = page.Slug == "community";
         SplitButtonShowcase = preview as SplitButtonShowcase;
-        ExampleScroll.IsVisible = !isOverview && !isCommunity && SplitButtonShowcase is null;
-        DedicatedShowcaseHost.IsVisible = SplitButtonShowcase is not null;
+        var hasDedicatedShowcase = SplitButtonShowcase is not null || preview is ButtonGroupShowcase or CatalogShowcase;
+        ExampleScroll.IsVisible = !isOverview && !isCommunity && !hasDedicatedShowcase;
+        DedicatedShowcaseHost.IsVisible = hasDedicatedShowcase;
         OverviewHost.IsVisible = isOverview;
         CommunityHost.IsVisible = isCommunity;
         if (isOverview)
@@ -75,12 +85,12 @@ internal sealed partial class GalleryPageView : UserControl, IViewFor<ArcGallery
         {
             CommunityHost.Content = new CommunityPageView();
         }
-        else if (SplitButtonShowcase is not null)
+        else if (hasDedicatedShowcase)
         {
             DedicatedShowcaseHost.Content = new GalleryShowCaseCodeDrawerHost(
                 GalleryBaseConfigurationProvider.Current ?? ArcGalleryRoutes.CreateConfiguration())
             {
-                PageContent = SplitButtonShowcase
+                PageContent = preview
             };
         }
         else
@@ -93,7 +103,7 @@ internal sealed partial class GalleryPageView : UserControl, IViewFor<ArcGallery
 
     private void ConfigureExample(GalleryPage page, Control? preview)
     {
-        ConfigureShowcaseMetadata(page);
+        ConfigureShowcaseMetadata(page, ShowcaseHeader);
         PagePreview.Content = preview;
         PagePreview.IsVisible = preview is not null;
         AxamlTab.IsVisible = !string.IsNullOrWhiteSpace(page.Axaml);
@@ -104,21 +114,21 @@ internal sealed partial class GalleryPageView : UserControl, IViewFor<ArcGallery
         CodeTabs.SelectedIndex = AxamlTab.IsVisible ? 0 : 1;
     }
 
-    private void ConfigureShowcaseMetadata(GalleryPage page)
+    private static void ConfigureShowcaseMetadata(GalleryPage page, GalleryShowCaseHeader header)
     {
         // Pages that cover several controls can share a namespace or package without sharing a base class.
         var control = page.Controls.Count == 1
             ? page.Controls[0]
             : page.Controls.FirstOrDefault(type => type.Name.Equals(page.Title, StringComparison.OrdinalIgnoreCase));
         var types = control is null ? page.Controls : [control];
-        ShowcaseHeader.Namespace = SharedValue(types.Select(type => type.Namespace));
-        ShowcaseHeader.Package = SharedValue(types.Select(type => type.Assembly.GetName().Name switch
+        header.Namespace = SharedValue(types.Select(type => type.Namespace));
+        header.Package = SharedValue(types.Select(type => type.Assembly.GetName().Name switch
         {
             "Avalonia.Base" or "Avalonia.Controls" => "Avalonia",
             "ThemeArcGallery" => null,
             var package => package
         }));
-        ShowcaseHeader.BaseClass = control is not null && typeof(Control).IsAssignableFrom(control)
+        header.BaseClass = control is not null && typeof(Control).IsAssignableFrom(control)
             ? control.BaseType?.Name
             : null;
 
@@ -139,12 +149,25 @@ internal sealed partial class GalleryPageView : UserControl, IViewFor<ArcGallery
         _work?.Cancel();
         _work?.Dispose();
         _work = null;
+        SplitButtonShowcase = null;
+        base.OnDetachedFromVisualTree(e);
+
+        // Descendant controls close their popups during visual detachment. Clearing
+        // logical content here can re-evaluate popup placement before that cleanup.
+        Dispatcher.UIThread.Post(ClearDetachedContent);
+    }
+
+    private void ClearDetachedContent()
+    {
+        if (this.IsAttachedToVisualTree())
+        {
+            return;
+        }
+
         OverviewHost.Content = null;
         CommunityHost.Content = null;
         DedicatedShowcaseHost.Content = null;
-        SplitButtonShowcase = null;
         PagePreview.Content = null;
-        base.OnDetachedFromVisualTree(e);
     }
 
     private Task CopyAsync(string text) =>
@@ -208,6 +231,14 @@ internal sealed partial class GalleryPageView : UserControl, IViewFor<ArcGallery
         else if (SplitButtonShowcase is { } splitButton)
         {
             splitButton.UpdateLanguage(window.Label, page);
+        }
+        else if (DedicatedShowcaseHost.Content is GalleryShowCaseCodeDrawerHost { PageContent: ButtonGroupShowcase buttonGroup })
+        {
+            buttonGroup.UpdateLanguage(window.Label, page);
+        }
+        else if (DedicatedShowcaseHost.Content is GalleryShowCaseCodeDrawerHost { PageContent: CatalogShowcase showcase })
+        {
+            showcase.UpdateLanguage(window.Label, page);
         }
         else
         {

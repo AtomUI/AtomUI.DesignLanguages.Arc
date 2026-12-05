@@ -14,6 +14,22 @@ namespace ArcDesktopExamples;
 /// <summary>Displays clipped character wheels while exposing the latest formatted value to automation.</summary>
 public sealed class ArcRollingNumber : TemplatedControl
 {
+    #region 公共属性定义
+
+    /// <summary>Committed target string. Updates immediately when a new target arrives.</summary>
+    public string DisplayText { get; private set; } = string.Empty;
+
+    /// <summary>Wheels for both cases of Latin letters as well as digits.</summary>
+    public bool RollLetters { get; init; }
+
+    /// <summary>Matches reels from the right when the string length changes.</summary>
+    public bool MatchFromRight { get; init; } = true;
+
+    /// <summary>Whether any digit still has a pending or active motion.</summary>
+    public bool IsRolling => _timer.IsEnabled;
+
+    #endregion
+
     private const string Digits = "0123456789";
     private const string Uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
     private const string Lowercase = "abcdefghijklmnopqrstuvwxyz";
@@ -53,18 +69,6 @@ public sealed class ArcRollingNumber : TemplatedControl
             }
         });
     }
-
-    /// <summary>Committed target string. Updates immediately when a new target arrives.</summary>
-    public string DisplayText { get; private set; } = string.Empty;
-
-    /// <summary>Wheels for both cases of Latin letters as well as digits.</summary>
-    public bool RollLetters { get; init; }
-
-    /// <summary>Matches reels from the right when the string length changes.</summary>
-    public bool MatchFromRight { get; init; } = true;
-
-    /// <summary>Whether any digit still has a pending or active motion.</summary>
-    public bool IsRolling => _timer.IsEnabled;
 
     /// <summary>Commits formatted text. A negative direction rolls down, positive rolls up, and zero jumps.</summary>
     public void Show(string value, int direction = 0)

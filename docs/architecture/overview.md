@@ -36,7 +36,7 @@ Arc 将 arc-library 的视觉与交互带入 AtomUI 桌面控件。应用通过�
 
 **注册。** 应用先启用所需 AtomUI 控件包，再通过 `UseArc` 和相应的 `AddDesktopControls`、`AddDesktopColorPicker`、`AddDesktopDataGrid` 登记 Arc 取值。Arc 的身份为 `Arc`，语言 Token 直接派生自 `LanguageDesignToken`。静态注册、类型化规则与 Token Schema 校验沿用 AtomUI；其他设计语言的具体取值包不作为 Arc 的运行依赖。[语言编写指南] · [项目依赖版本](../../Directory.Packages.props)
 
-**包覆盖和视觉覆盖分别记录。** 启用某控件包时，其 Token 规则须通过该版本生成器与启动期的完整性检查。已有通用规则按框架契约解析，Arc 自有规则读取生效的 Global／Language Token，写全目标 Own Token。对于 Arc 源码里没有直接参照的 AtomUI 控件，规则可按相近的表面、层级与交互角色取值，并注明“桌面扩展”。两个 Showcase 的首批范围限定视觉验收，包注册仍需满足实际启用的控件契约。[语言编写指南]
+**包覆盖和视觉覆盖分别记录。** 对启用的每个控件包与语言组合，取值包提供完整规则和匹配的 Schema，并通过生成器与启动期的完整性检查。规则读取生效的 Global／Language Token，写全目标 Own Token。对于 Arc 源码里没有直接参照的 AtomUI 控件，规则可按相近的表面、层级与交互角色取值，并注明“桌面扩展”。两个 Showcase 的首批范围限定视觉验收，包注册仍需满足实际启用的控件契约。[语言编写指南]
 
 ## 3. Foundation 与 Token 求值
 

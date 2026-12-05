@@ -3,6 +3,8 @@ using AtomUI.Controls;
 using AtomUI.Controls.Arc;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
+using ActionLabel = Avalonia.Controls.TextBlock;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
@@ -12,11 +14,23 @@ namespace AtomUI.Desktop.Controls.Arc;
 
 /// <summary>A desktop action button that shows progress and success in its label and trailing glyph.</summary>
 [PseudoClasses(":mouse-over")]
+[TemplatePart("PART_Surface", typeof(Border))]
+[TemplatePart("PART_LabelSlot", typeof(Grid))]
+[TemplatePart("PART_Label", typeof(ActionLabel))]
+[TemplatePart("PART_ExitingLabel", typeof(ActionLabel))]
+[TemplatePart("PART_Arrow", typeof(Border))]
+[TemplatePart("PART_SpinnerLayer", typeof(Border))]
+[TemplatePart("PART_Spinner", typeof(Shape))]
+[TemplatePart("PART_Check", typeof(Border))]
 public sealed partial class ActionButton : AbstractActionButton, IMotionAwareControl
 {
+    #region 公共属性定义
+
+    /// <summary>Identifies the <see cref="IsMotionEnabled" /> property.</summary>
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<ActionButton>();
 
+    /// <summary>Identifies the <see cref="IsReducedMotion" /> property.</summary>
     public static readonly StyledProperty<bool> IsReducedMotionProperty =
         AvaloniaProperty.Register<ActionButton, bool>(nameof(IsReducedMotion));
 
@@ -33,6 +47,8 @@ public sealed partial class ActionButton : AbstractActionButton, IMotionAwareCon
         get => GetValue(IsReducedMotionProperty);
         set => SetValue(IsReducedMotionProperty, value);
     }
+
+    #endregion
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {

@@ -16,16 +16,20 @@ using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Input.Raw;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using SkiaSharp;
 using Xunit;
 using ActionButton = AtomUI.Desktop.Controls.Arc.ActionButton;
+using ActionSwap = AtomUI.Desktop.Controls.Arc.ActionSwap;
+using ToggleSwitch = AtomUI.Desktop.Controls.ToggleSwitch;
 using ActionButtonToken = AtomUI.Desktop.Controls.Arc.ActionButtonToken;
 using Button = AtomUI.Desktop.Controls.Button;
 using CheckBox = AtomUI.Desktop.Controls.CheckBox;
 using ComboBox = AtomUI.Desktop.Controls.ComboBox;
+using CopyButton = AtomUI.Desktop.Controls.Arc.CopyButton;
 using ListBox = AtomUI.Desktop.Controls.ListBox;
 
 namespace ThemeArcGallery.Tests;
@@ -33,30 +37,21 @@ namespace ThemeArcGallery.Tests;
 public sealed class ArcActionButtonShowcaseTests
 {
     [AvaloniaFact]
-    public void GalleryActionShowsSavingOnlyInsideTheButton()
+    public async Task GalleryActionShowsSavingInsideTheButtonAndRetriesAfterFailure()
     {
-        var window = new GalleryWindow();
-        window.Show();
-        try
-        {
-            SelectPage(window, "action-button");
-            var button = Assert.Single(window.GetVisualDescendants().OfType<Avalonia.Controls.Button>(),
-                control => AutomationProperties.GetName(control) == "Save preferences");
-            button.BringIntoView();
-            Flush(window);
-            var point = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
-            window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
-            window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
-            Flush(window);
+        using var scene = new GalleryScenario("action-button");
+        var button = Assert.Single(scene.Controls<ActionButton>(), control => AutomationProperties.GetName(control) == "Save preferences");
+        var fail = Assert.Single(scene.Controls<CheckBox>(), control => Equals(control.Content, "Fail the next save"));
+        scene.Click(fail);
+        scene.Click(button);
+        var saving = Assert.Single(scene.Controls<TextBlock>(), text => text.Text == "Saving" && text.IsEffectivelyVisible);
+        Assert.Contains(saving, button.GetVisualDescendants());
 
-            var saving = Assert.Single(window.GetVisualDescendants().OfType<TextBlock>(),
-                text => text.Text == "Saving" && text.IsEffectivelyVisible);
-            Assert.Contains(saving, button.GetVisualDescendants());
-        }
-        finally
-        {
-            window.Close();
-        }
+        await scene.Until(() => scene.Shows("Action failed. Try again."));
+        Assert.False(fail.IsChecked);
+        scene.Click(button);
+        await scene.Until(() => button.State == ActionButtonState.Success);
+        Assert.False(scene.Shows("Action failed. Try again."));
     }
 
     [AvaloniaFact]
@@ -116,6 +111,117 @@ public sealed class ArcActionButtonShowcaseTests
         Assert.Equal(2, attempts);
         Assert.Equal("Copied", retry.Content);
         await WaitFor(host.Window, () => Equals(retry.Content, "Copy"), TimeSpan.FromSeconds(3));
+    }
+
+    [AvaloniaFact]
+    public async Task CopyGalleryWritesBothReferenceValuesWithoutMovingEitherButton()
+    {
+        using var scene = new GalleryScenario("copy-button");
+        var buttons = scene.Controls<CopyButton>().ToArray();
+        Assert.Equal(["CopyShareLink", "CopyInviteCode"], buttons.Select(button => button.Name));
+        var link = buttons[0];
+        var code = buttons[1];
+        var bounds = buttons.Select(button => BoundsOf(button, scene.Window)).ToArray();
+        var successfulCopies = 0;
+        link.Copied += (_, _) => successfulCopies++;
+        Assert.Equal("Copy link", CopyLabel(link));
+        Assert.Equal("Copy invite code", AutomationProperties.GetName(code));
+        Assert.True(code.IsIconOnly);
+        Assert.Equal(CopyButtonVariant.Plain, code.Variant);
+        Assert.Equal(new Size(32, 32), code.Bounds.Size);
+
+        scene.Click(link);
+        await scene.Until(() => link.State == ActionButtonState.Success);
+        Assert.Equal("https://example.com/launch", await scene.Window.Clipboard!.TryGetTextAsync());
+        Assert.Equal("Copied", CopyLabel(link));
+        Assert.Equal("Copy link", AutomationProperties.GetName(link));
+        Assert.True(link.IsFocused);
+
+        scene.Press(PhysicalKey.Space);
+        await scene.Until(() => successfulCopies == 2);
+        Assert.Equal(1800, link.ResetAfterMs);
+        Assert.Equal(bounds, buttons.Select(button => BoundsOf(button, scene.Window)).ToArray());
+
+        scene.Click(code);
+        await scene.Until(() => code.State == ActionButtonState.Success);
+        Assert.Equal("ARC-4821", await scene.Window.Clipboard!.TryGetTextAsync());
+        Assert.Equal(bounds, buttons.Select(button => BoundsOf(button, scene.Window)).ToArray());
+        await scene.Until(() => link.State == ActionButtonState.Idle);
+        Assert.Equal("Copy link", CopyLabel(link));
+    }
+
+    [AvaloniaFact]
+    public async Task CopyFailureRetriesAndAnOldWriteCannotPublishAfterDetach()
+    {
+        var pending = new List<(TaskCompletionSource Completion, CancellationToken Token)>();
+        var button = new CopyButton
+        {
+            Label = "Copy model identifier",
+            IsReducedMotion = true,
+            Action = token =>
+            {
+                var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                pending.Add((completion, token));
+                return completion.Task;
+            }
+        };
+        var content = new StackPanel { Children = { button } };
+        using var host = new ArcTestWindow(content, 1, new AtomUI.Desktop.Controls.Window());
+        var width = button.Bounds.Width;
+        var copied = 0;
+        button.Copied += (_, _) => copied++;
+        Activate(host.Window, button);
+        Press(host.Window, PhysicalKey.Enter);
+        Assert.Single(pending);
+        Assert.Equal("Copy model identifier", CopyLabel(button));
+        pending[0].Completion.SetException(new InvalidOperationException("Clipboard denied"));
+        await WaitFor(host.Window, () => button.State == ActionButtonState.Failure);
+        Assert.Equal("Failed", CopyLabel(button));
+        Assert.Equal(width, button.Bounds.Width);
+        Assert.Equal("Copy model identifier", AutomationProperties.GetName(button));
+
+        Activate(host.Window, button);
+        Assert.Equal(2, pending.Count);
+        content.Children.Remove(button);
+        Assert.True(pending[1].Token.IsCancellationRequested);
+        content.Children.Add(button);
+        host.FlushLayout();
+        Activate(host.Window, button);
+        Assert.Equal(3, pending.Count);
+        pending[1].Completion.SetResult();
+        pending[2].Completion.SetResult();
+        await WaitFor(host.Window, () => button.State == ActionButtonState.Success);
+        Assert.Equal(1, copied);
+        Assert.Equal("Copied", CopyLabel(button));
+        Assert.Equal(width, button.Bounds.Width);
+    }
+
+    private static string? CopyLabel(CopyButton button) =>
+        button.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "PART_Label").Text;
+
+    private static Rect BoundsOf(Control control, Visual ancestor) =>
+        new(control.TranslatePoint(default, ancestor)!.Value, control.Bounds.Size);
+
+    [AvaloniaFact]
+    public void ActionButtonReleaseSnapsToTheExactScaleWhenAlreadyClose()
+    {
+        var button = new ActionButton { Label = "Save", IsMotionEnabled = true };
+        using var host = new ArcTestWindow(button, 1, new AtomUI.Desktop.Controls.Window());
+        var surface = Assert.Single(button.GetVisualDescendants().OfType<Border>(), part => part.Name == "PART_Surface");
+        var scale = Assert.IsType<ScaleTransform>(surface.RenderTransform);
+        var center = BoundsOf(button, host.Window).Center;
+        host.Window.MouseDown(center, MouseButton.Left);
+        Assert.True(button.IsPressed);
+        Assert.NotNull(scale.Transitions);
+
+        scale.Transitions = null;
+        scale.ScaleX = scale.ScaleY = Math.BitIncrement(1d);
+        host.Window.MouseUp(center, MouseButton.Left);
+
+        Assert.False(button.IsPressed);
+        Assert.Null(scale.Transitions);
+        Assert.Equal(1d, scale.ScaleX);
+        Assert.Equal(1d, scale.ScaleY);
     }
 
     [AvaloniaFact]
@@ -236,29 +342,121 @@ public sealed class ArcActionButtonShowcaseTests
     }
 
     [AvaloniaFact]
-    public async Task GallerySwapKeepsTheAnnouncedActionAndConfirmMovesFocusThroughUndo()
+    public async Task ActionSwapGalleryReplaysFollowLibraryAndInvite()
+    {
+        using var scene = new GalleryScenario("action-swap");
+        var swaps = scene.Controls<ActionSwap>().ToArray();
+        Assert.Equal(["FollowSwap", "LibrarySwap", "InviteSwap"], swaps.Select(swap => swap.Name));
+        Assert.Equal(["Follow", "Add to library", "Send invite"], swaps.Select(swap => swap.ActiveState?.Label));
+        Assert.True(scene.Shows("Emma Collins"));
+        Assert.True(scene.Shows("Designing calm interfaces"));
+        Assert.True(scene.Shows("ava@example.com"));
+
+        var (follow, library, invite) = (swaps[0], swaps[1], swaps[2]);
+        var followRight = BoundsOf(follow, scene.Window).Right;
+        var libraryRestWidth = library.Bounds.Width;
+        scene.Click(follow);
+        Assert.Equal("following", follow.Value);
+        Assert.Equal("Following", AutomationProperties.GetName(follow));
+        Assert.True(scene.Shows("You’re following Emma Collins"));
+        scene.Press(PhysicalKey.Space);
+        Assert.Equal("follow", follow.Value);
+        await scene.Until(() => Math.Abs(BoundsOf(follow, scene.Window).Right - followRight) < 0.5);
+
+        var offline = Assert.Single(scene.Controls<ToggleSwitch>(), toggle => toggle.Name == "ActionSwapOffline");
+        scene.Click(offline);
+        Assert.True(offline.IsChecked);
+        scene.Click(library);
+        Assert.Equal(ActionButtonState.Pending, library.Phase);
+        Assert.True(library.IsFocused);
+        await scene.Until(() => Math.Abs(library.Bounds.Width - library.Bounds.Height) <= 0.5);
+        await scene.Until(() => library.Phase == ActionButtonState.Failure);
+        Assert.Equal("add", library.ActiveState!.Id);
+        Assert.Equal("Try again", AutomationProperties.GetName(library));
+        Assert.True(scene.Shows("Couldn’t save the article. Try again"));
+        await WaitFor(scene.Window, () => library.Phase == ActionButtonState.Idle &&
+            Math.Abs(library.Bounds.Width - libraryRestWidth) <= 0.5, TimeSpan.FromSeconds(3));
+        Assert.Equal("Add to library", AutomationProperties.GetName(library));
+
+        scene.Click(offline);
+        scene.Click(library);
+        await scene.Until(() => library.Value == "added");
+        Assert.Equal("Added", AutomationProperties.GetName(library));
+        Assert.True(scene.Shows("Saved to your library"));
+        scene.Click(library);
+        Assert.Equal("add", library.Value);
+
+        scene.Click(invite);
+        Assert.Equal(ActionButtonState.Pending, invite.Phase);
+        Assert.Equal("Sending", AutomationProperties.GetName(invite));
+        await scene.Until(() => invite.Value == "sent");
+        Assert.Equal("Sent", AutomationProperties.GetName(invite));
+        Assert.True(scene.Shows("Invite sent to Ava Mitchell"));
+        await WaitFor(scene.Window, () => invite.Value == "send", TimeSpan.FromSeconds(3));
+        Assert.Equal("Send invite", AutomationProperties.GetName(invite));
+    }
+
+    [AvaloniaFact]
+    public async Task ActionSwapRejectsAStaleCompletionAndCyclesFromItsBoundState()
+    {
+        var first = new ActionSwapState { Id = "a", Label = "First" };
+        var second = new ActionSwapState { Id = "b", Label = "Second", PendingLabel = "Switching" };
+        var third = new ActionSwapState { Id = "c", Label = "Third" };
+        var swap = new ActionSwap { DefaultValue = "a", States = { first, second, third } };
+        using var host = new ArcTestWindow(swap, 1);
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var calls = 0;
+        CancellationToken actionToken = default;
+        swap.Action = (next, current, token) =>
+        {
+            calls++;
+            Assert.Same(second, next);
+            Assert.Same(first, current);
+            actionToken = token;
+            return completion.Task;
+        };
+        Activate(host.Window, swap);
+        Press(host.Window, PhysicalKey.Enter);
+        Assert.Equal(1, calls);
+        Assert.Equal(ActionButtonState.Pending, swap.Phase);
+        Assert.Equal("Switching", AutomationProperties.GetName(swap));
+        swap.Value = "c";
+        Assert.True(actionToken.IsCancellationRequested);
+        completion.SetResult();
+        await Task.Yield();
+        host.FlushLayout();
+        Assert.Equal("c", swap.Value);
+        Assert.Same(third, swap.ActiveState);
+        Assert.Equal(ActionButtonState.Idle, swap.Phase);
+
+        var superseded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        swap.Action = (_, _, _) =>
+        {
+            swap.Value = "b";
+            return superseded.Task;
+        };
+        Activate(host.Window, swap);
+        superseded.SetResult();
+        Assert.Equal(ActionButtonState.Idle, swap.Phase);
+        Assert.Equal("b", swap.Value);
+
+        swap.Value = "c";
+        swap.Action = null;
+        Activate(host.Window, swap);
+        Assert.Equal("a", swap.Value);
+        Assert.Same(first, swap.ActiveState);
+        swap.States.Remove(second);
+        swap.States.Remove(third);
+        Assert.False(swap.IsEffectivelyEnabled);
+    }
+
+    [AvaloniaFact]
+    public async Task ConfirmMovesFocusThroughUndo()
     {
         var window = new GalleryWindow();
         window.Show();
         try
         {
-            SelectPage(window, "action-swap");
-            var follow = FindButton(window, "Follow updates");
-            var failSwap = Assert.Single(window.GetVisualDescendants().OfType<CheckBox>(),
-                input => Equals(input.Content, "Fail the next change"));
-            failSwap.IsChecked = true;
-            Activate(window, follow);
-            await WaitFor(window, () => !follow.IsLoading);
-            Assert.Equal("Follow updates", follow.Content);
-            Assert.Equal("Follow updates", AutomationProperties.GetName(follow));
-            Activate(window, follow);
-            Press(window, PhysicalKey.Enter);
-            await WaitFor(window, () => Equals(follow.Content, "Stop following"));
-            Assert.Equal("Stop following", AutomationProperties.GetName(follow));
-            Activate(window, follow);
-            await WaitFor(window, () => Equals(follow.Content, "Follow updates"));
-            Assert.Equal("Follow updates", AutomationProperties.GetName(follow));
-
             SelectPage(window, "confirm-morph");
             var discard = FindButton(window, "Discard draft");
             Activate(window, discard);

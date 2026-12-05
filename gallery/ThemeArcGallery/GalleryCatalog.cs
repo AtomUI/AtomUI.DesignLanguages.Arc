@@ -29,6 +29,9 @@ using ThemeArcGallery.Features.TextMotion;
 using ThemeArcGallery.Features.Welcome;
 using ThemeArcGallery.Features.Workspace;
 using ThemeArcGallery.Features.WorkspaceBlocks;
+using ThemeArcGallery.ShowCases.ActionSwaps;
+using ThemeArcGallery.ShowCases.ButtonGroups;
+using ThemeArcGallery.ShowCases.CopyButtons;
 using ThemeArcGallery.ShowCases.SplitButtons;
 
 namespace ThemeArcGallery;
@@ -42,7 +45,10 @@ public sealed record GalleryPage(
     string CSharp,
     IReadOnlyList<Type> Controls,
     Uri? Reference = null,
-    Func<GalleryPreviewContext, Control>? Preview = null);
+    Func<GalleryPreviewContext, Control>? Preview = null)
+{
+    internal bool UseShowCaseItem { get; init; }
+}
 
 /// <summary>The active Gallery window and services for a page's preview.</summary>
 public sealed record GalleryPreviewContext(TopLevel Window, IGalleryDesktopServices Services, CancellationToken Cancellation);
@@ -72,7 +78,7 @@ public static class GalleryCatalog
             };
             """,
             [typeof(AtomUI.Desktop.Controls.Button), typeof(IconButton)], new Uri("https://uiarc.dev/components/button"),
-            ButtonShowcase.Create),
+            ButtonShowcase.Create) { UseShowCaseItem = true },
         new("action-button", "Action button", "Save preferences and retry a failed save.",
             """
             <atom:ActionButton x:Name="SaveButton"
@@ -90,7 +96,7 @@ public static class GalleryCatalog
             };
             """,
             [typeof(ActionButton)], new Uri("https://uiarc.dev/components/action-button"),
-            ActionButtonShowcases.Action),
+            ActionButtonShowcases.Action) { UseShowCaseItem = true },
         new("split-button", "Split button", "Save directly or choose an alternative from the arrow.",
             """<atom:SplitButton x:Name="Save" Content="Save draft" />""",
             """Save.Styles.Add(ArcSplitButtonStyles.CreateAnchorStyle());""",
@@ -98,28 +104,96 @@ public static class GalleryCatalog
             context => new SplitButtonShowcase(context)),
         new("button-group", "Button group", "Adjacent desktop commands in a shared toolbar.",
             """
-            <atom:CompactSpace>
-                <atom:Button Content="Copy" />
-                <atom:Button Content="Paste" />
-            </atom:CompactSpace>
+            <atom:ButtonGroup AutomationProperties.Name="Document actions"
+                              MoreActions="{Binding MoreActions}"
+                              MoreActionsLabel="More document actions">
+                <atom:ButtonGroupItem Label="{Binding ShareLabel}" Command="{Binding ShareCommand}" />
+                <atom:ButtonGroupItem Label="Duplicate" Command="{Binding DuplicateCommand}" />
+            </atom:ButtonGroup>
             """,
             """
-            var group = ArcCommandGroup.Create(
-                new Button { Content = "Copy", Variant = ButtonVariant.Text },
-                new Button { Content = "Preview", Variant = ButtonVariant.Text });
+            var group = new ButtonGroup
+            {
+                Items =
+                {
+                    new ButtonGroupItem { Label = "Share", Command = ShareCommand },
+                    new ButtonGroupItem { Label = "Duplicate", Command = DuplicateCommand }
+                },
+                MoreActions = MoreActions
+            };
             """,
-            [typeof(CompactSpace), typeof(AtomUI.Desktop.Controls.Button), typeof(AtomUI.Desktop.Controls.SplitButton)],
-            new Uri("https://uiarc.dev/components/button-group"), ButtonGroupShowcase.Create),
-        new("copy-button", "Copy button", "Copy a link and see the clipboard result.",
-            """<ContentControl x:Name="CopyHost" />""",
-            """CopyHost.Content = ArcActionButtons.CreateCopy(reference, "Copy link");""",
-            [typeof(AtomUI.Desktop.Controls.Button)], new Uri("https://uiarc.dev/components/copy-button"),
-            ActionButtonShowcases.Copy),
-        new("action-swap", "Action swap", "Follow or stop following updates in the same place.",
-            """<atom:Button x:Name="FollowButton" />""",
-            """using var action = new ArcButtonAction(FollowButton, ChangeSubscriptionAsync, ShowCurrentAction);""",
-            [typeof(AtomUI.Desktop.Controls.Button)], new Uri("https://uiarc.dev/components/action-swap"),
-            ActionButtonShowcases.Swap),
+            [typeof(ButtonGroup), typeof(ButtonGroupItem)],
+            new Uri("https://uiarc.dev/components/button-group"), context => new ButtonGroupShowcase(context)),
+        new("copy-button", "Copy button", "Copy a share link or an invite code with in-place feedback.",
+            """
+            <StackPanel MaxWidth="400" Spacing="20">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Share link" />
+                    <Border MinHeight="40" Padding="16,3,3,3" CornerRadius="9999"
+                            Background="{atom:SharedTokenResource ColorBgContainer}"
+                            BorderBrush="{atom:SharedTokenResource ColorBorder}" BorderThickness="1">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <TextBlock Text="example.com/launch" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" />
+                            <atom:CopyButton Grid.Column="1" Label="Copy link" Value="https://example.com/launch"
+                                             CornerRadius="9999" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <TextBlock Text="Invite code" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="ARC-4821" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+                    <atom:CopyButton Grid.Column="2" Value="ARC-4821" Label="Copy invite code"
+                                     IsIconOnly="True" Variant="Plain" />
+                </Grid>
+            </StackPanel>
+            """,
+            """
+            var copyLink = new CopyButton
+            {
+                Value = "https://example.com/launch",
+                Label = "Copy link",
+                CornerRadius = new CornerRadius(9999)
+            };
+            var copyCode = new CopyButton
+            {
+                Value = "ARC-4821",
+                Label = "Copy invite code",
+                IsIconOnly = true,
+                Variant = CopyButtonVariant.Plain
+            };
+            """,
+            [typeof(CopyButton)], new Uri("https://uiarc.dev/components/copy-button"),
+            CopyButtonShowcase.Create) { UseShowCaseItem = true },
+        new("action-swap", "Action swap", "Follow, save to a library, or send an invite with in-place feedback.",
+            """
+            <atom:ActionSwap SizeType="Small">
+                <atom:ActionSwap.States>
+                    <atom:ActionSwapState Id="send" Label="Send invite" Tone="Accent" />
+                    <atom:ActionSwapState Id="sent" Label="Sent" Tone="Success"
+                                          PendingLabel="Sending" HoldFor="0:0:2.2" />
+                </atom:ActionSwap.States>
+            </atom:ActionSwap>
+            """,
+            """
+            var invite = new ActionSwap
+            {
+                SizeType = SizeType.Small,
+                States =
+                {
+                    new ActionSwapState { Id = "send", Label = "Send invite", Tone = ActionSwapTone.Accent, Icon = ArcIcons.Send() },
+                    new ActionSwapState
+                    {
+                        Id = "sent", Label = "Sent", Tone = ActionSwapTone.Success, Icon = ArcIcons.Success(),
+                        PendingLabel = "Sending", HoldFor = TimeSpan.FromMilliseconds(2200)
+                    }
+                }
+            };
+            invite.Action = (next, _, token) => next.Id == "sent" ? SendInviteAsync(token) : null;
+            """,
+            [typeof(ActionSwap)], new Uri("https://uiarc.dev/components/action-swap"),
+            ActionSwapShowcase.Create) { UseShowCaseItem = true },
         new("confirm-morph", "Confirm morph", "Confirm or undo a draft discard in the same place.",
             """<ContentControl x:Name="ConfirmationHost" />""",
             """
@@ -190,16 +264,110 @@ public static class GalleryCatalog
             """teamPreview.ShowAt(TeamButton);""",
             [typeof(AtomUI.Desktop.Controls.FlyoutHost)], new Uri("https://uiarc.dev/components/hover-card"),
             OverlayShowcases.HoverCard),
-        new("floating-button-group", "Floating button group", "Move between the actions and run the focused command.",
-            """<ContentControl x:Name="ToolbarHost" />""",
-            """ToolbarHost.Content = ArcCommandGroup.Create(Orientation.Vertical, up, duplicate, add);""",
-            [typeof(AtomUI.Desktop.Controls.Button)], new Uri("https://uiarc.dev/components/floating-button-group"),
-            ToolGroupsShowcase.Floating),
-        new("expanding-button-group", "Expanding button group", "Point at or focus a command to reveal its label.",
-            """<ContentControl x:Name="ToolbarHost" />""",
-            """ToolbarHost.Content = ArcExpandingCommandGroup.Create(save, duplicate, add);""",
-            [typeof(AtomUI.Desktop.Controls.Button)], new Uri("https://uiarc.dev/components/expanding-button-group"),
-            ToolGroupsShowcase.Expanding),
+        new("floating-button-group", "Floating button group", "Editor actions, canvas tools, and a floating message toolbar.",
+            """
+            <StackPanel Spacing="24">
+                <atom:FloatingButtonGroup HorizontalAlignment="Center" AutomationProperties.Name="Editor actions">
+                    <atom:FloatingButtonGroupItem x:Name="Undo" Label="Undo" IsIconOnly="True" Shortcut="⌘Z" />
+                    <atom:FloatingButtonGroupItem x:Name="Redo" Label="Redo" IsIconOnly="True" Shortcut="⇧⌘Z" IsActionEnabled="False" />
+                    <atom:FloatingButtonGroupSeparator />
+                    <atom:FloatingButtonGroupItem x:Name="Comment" Label="Comment" IsIconOnly="True" Shortcut="C" IsModeActive="False" />
+                    <atom:FloatingButtonGroupItem x:Name="Share" Label="Share" />
+                    <atom:FloatingButtonGroupSeparator />
+                    <atom:FloatingButtonGroupItem x:Name="Present" Label="Present" IsModeActive="False" />
+                </atom:FloatingButtonGroup>
+                <StackPanel Orientation="Horizontal" Spacing="24" HorizontalAlignment="Center">
+                    <atom:FloatingButtonGroup Orientation="Vertical" IsIconOnly="True" AutomationProperties.Name="Canvas tools">
+                        <atom:FloatingButtonGroupItem x:Name="ZoomIn" Label="Zoom in" />
+                        <atom:FloatingButtonGroupItem x:Name="ZoomOut" Label="Zoom out" />
+                        <atom:FloatingButtonGroupItem x:Name="Fit" Label="Zoom to fit" IsActionEnabled="False" />
+                        <atom:FloatingButtonGroupSeparator />
+                        <atom:FloatingButtonGroupItem x:Name="LockLayer" Label="Lock layer" IsModeActive="False" />
+                        <atom:FloatingButtonGroupItem x:Name="HideLayer" Label="Hide layer" IsModeActive="False" />
+                    </atom:FloatingButtonGroup>
+                    <atom:FloatingButtonGroup Variant="Floating" SizeType="Small" IsIconOnly="True" ToolTipPlacement="Bottom"
+                                              VerticalAlignment="Center" AutomationProperties.Name="Message actions">
+                        <atom:FloatingButtonGroupItem x:Name="CopyText" Label="Copy text" />
+                        <atom:FloatingButtonGroupItem x:Name="PinMessage" Label="Pin message" IsModeActive="False" />
+                        <atom:FloatingButtonGroupItem x:Name="Archive" Label="Archive" />
+                        <atom:FloatingButtonGroupSeparator />
+                        <atom:FloatingButtonGroupItem x:Name="Delete" Label="Delete" IsActionEnabled="False" />
+                    </atom:FloatingButtonGroup>
+                </StackPanel>
+            </StackPanel>
+            """,
+            """
+            Undo.Icon = ArcIcons.UndoTurn();
+            Redo.Icon = ArcIcons.RedoTurn();
+            Comment.Icon = ArcIcons.CommentBubble();
+            Share.Icon = ArcIcons.HorizontalLink();
+            Share.ReservedLabels = ["Share", "Copied"];
+            Present.Icon = ArcIcons.Play();
+            ZoomIn.Icon = ArcIcons.ZoomIn();
+            ZoomOut.Icon = ArcIcons.ZoomOut();
+            Fit.Icon = ArcIcons.Scan();
+            LockLayer.Icon = ArcIcons.Lock();
+            HideLayer.Icon = ArcIcons.Preview();
+            CopyText.Icon = ArcIcons.Copy();
+            PinMessage.Icon = ArcIcons.Pin();
+            Archive.Icon = ArcIcons.ArchiveBox();
+            Delete.Icon = ArcIcons.Trash();
+            Present.ReservedLabels = ["Present", "Stop"];
+            Present.Click += (_, _) =>
+            {
+                var presenting = Present.IsModeActive != true;
+                Present.IsModeActive = presenting;
+                Present.Label = presenting ? "Stop" : "Present";
+                Present.Icon = presenting ? ArcIcons.Stop() : ArcIcons.Play();
+            };
+            """,
+            [typeof(FloatingButtonGroup)], new Uri("https://uiarc.dev/components/floating-button-group"),
+            FloatingButtonGroupShowcase.Create) { UseShowCaseItem = true },
+        new("expanding-button-group", "Expanding button group", "Reveal an action label and confirm its result in place.",
+            """
+            <StackPanel Width="336" Spacing="18">
+                <atom:ExpandingButtonGroup AutomationProperties.Name="Message actions">
+                    <atom:ExpandingButtonGroupItem x:Name="Reply" Label="Reply" DoneLabel="Replied" />
+                    <atom:ExpandingButtonGroupItem x:Name="Forward" Label="Forward" DoneLabel="Forwarded" />
+                    <atom:ExpandingButtonGroupItem x:Name="Archive" Label="Archive" DoneLabel="Archived" />
+                    <atom:ExpandingButtonGroupItem x:Name="Snooze" Label="Snooze" DoneLabel="Snoozed" />
+                    <atom:ExpandingButtonGroupItem x:Name="DeleteMessage" Label="Delete" DoneLabel="Deleted" IsDanger="True" />
+                </atom:ExpandingButtonGroup>
+                <atom:ExpandingButtonGroup SizeType="Small" AutomationProperties.Name="File actions">
+                    <atom:ExpandingButtonGroupItem x:Name="Download" Label="Download" DoneLabel="Downloaded" />
+                    <atom:ExpandingButtonGroupItem x:Name="CopyLink" Label="Copy link" DoneLabel="Copied" />
+                    <atom:ExpandingButtonGroupItem x:Name="Rename" Label="Rename" DoneLabel="Renamed" />
+                </atom:ExpandingButtonGroup>
+                <atom:ExpandingButtonGroup DefaultExpandedItem="{Binding #Publish}" AutomationProperties.Name="Page actions">
+                    <atom:ExpandingButtonGroupItem x:Name="Publish" Label="Publish" DoneLabel="Published" />
+                    <atom:ExpandingButtonGroupItem x:Name="Duplicate" Label="Duplicate" DoneLabel="Duplicated" />
+                    <atom:ExpandingButtonGroupItem x:Name="Pin" Label="Pin" DoneLabel="Pinned" />
+                    <atom:ExpandingButtonGroupItem x:Name="DeletePage" Label="Delete" DoneLabel="Deleted" IsDanger="True" />
+                </atom:ExpandingButtonGroup>
+            </StackPanel>
+            """,
+            """
+            Reply.Icon = ArcIcons.Reply();
+            Forward.Icon = ArcIcons.ForwardTurn();
+            Archive.Icon = ArcIcons.ArchiveBox();
+            Snooze.Icon = ArcIcons.ClockThree();
+            DeleteMessage.Icon = ArcIcons.Trash();
+            Download.Icon = ArcIcons.Download();
+            CopyLink.Icon = ArcIcons.HorizontalLink();
+            Rename.Icon = ArcIcons.PencilLine();
+            Publish.Icon = ArcIcons.Globe();
+            Duplicate.Icon = ArcIcons.Copy();
+            Pin.Icon = ArcIcons.Pin();
+            DeletePage.Icon = ArcIcons.Trash();
+
+            Download.Action = async cancellation =>
+            {
+                await Task.Delay(700, cancellation);
+                return true;
+            };
+            """,
+            [typeof(ExpandingButtonGroup)], new Uri("https://uiarc.dev/components/expanding-button-group"),
+            ExpandingButtonGroupShowcase.Create) { UseShowCaseItem = true },
         new("avatar", "Avatar", "Compare profile loading, a bad-image fallback, and initials.",
             """<atom:Avatar Text="AS" />""",
             """Avatar.FallbackSource = ArcAvatarImages.BorrowDrawing(fallbackDrawing);""",

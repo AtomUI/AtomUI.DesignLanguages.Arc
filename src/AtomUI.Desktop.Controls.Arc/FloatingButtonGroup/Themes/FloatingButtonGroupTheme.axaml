@@ -1,0 +1,80 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:atom="https://atomui.net"
+                    x:ClassModifier="internal">
+    <ControlTheme x:Key="{x:Type atom:FloatingButtonGroup}" TargetType="atom:FloatingButtonGroup">
+        <Setter Property="Background" Value="{atom:FloatingButtonGroupTokenResource MutedTrayColor}" />
+        <Setter Property="Foreground" Value="{atom:FloatingButtonGroupTokenResource ColorTextSecondary}" />
+        <Setter Property="CornerRadius" Value="{atom:FloatingButtonGroupTokenResource TrayRadius}" />
+        <Setter Property="FontSize" Value="{atom:FloatingButtonGroupTokenResource ItemFontSize}" />
+        <Setter Property="LetterSpacing" Value="{atom:FloatingButtonGroupTokenResource ItemLetterSpacing}" />
+        <Setter Property="BorderBrush" Value="{atom:FloatingButtonGroupTokenResource MutedTrayBorderColor}" />
+        <Setter Property="BorderThickness" Value="{atom:FloatingButtonGroupTokenResource FrameThickness}" />
+        <Setter Property="DividerLength" Value="{atom:FloatingButtonGroupTokenResource DividerLength}" />
+        <Setter Property="Padding" Value="{atom:FloatingButtonGroupTokenResource TrayPadding}" />
+        <Setter Property="ItemHeight" Value="{atom:FloatingButtonGroupTokenResource ItemHeight}" />
+        <Setter Property="ItemPadding" Value="{atom:FloatingButtonGroupTokenResource ItemPadding}" />
+        <Setter Property="ItemRadius" Value="{atom:FloatingButtonGroupTokenResource ItemRadius}" />
+        <Setter Property="ItemSpacing" Value="{atom:FloatingButtonGroupTokenResource ItemSpacing}" />
+        <Setter Property="HighlightBrush" Value="{atom:FloatingButtonGroupTokenResource HoverColor}" />
+        <Setter Property="IsMotionEnabled" Value="{atom:FloatingButtonGroupTokenResource EnableMotion}" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Orientation="{CompiledBinding $parent[atom:FloatingButtonGroup].Orientation}"
+                            Spacing="{CompiledBinding $parent[atom:FloatingButtonGroup].ItemSpacing}"
+                            KeyboardNavigation.TabNavigation="Once" />
+            </ItemsPanelTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Classes.semantic-tray="True"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}"
+                        BoxShadow="{TemplateBinding TrayShadow}">
+                    <Panel>
+                        <Canvas Name="PART_HighlightLayer" IsHitTestVisible="False"
+                                AutomationProperties.AccessibilityView="Raw">
+                            <Border Name="PART_Highlight" Classes.semantic-highlight="True"
+                                    Background="{TemplateBinding HighlightBrush}"
+                                    CornerRadius="{TemplateBinding ItemRadius}"
+                                    Opacity="0" IsHitTestVisible="False" RenderTransformOrigin="50%,50%">
+                                <Border.RenderTransform>
+                                    <ScaleTransform />
+                                </Border.RenderTransform>
+                            </Border>
+                        </Canvas>
+                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                    </Panel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^[SizeType=Small]">
+            <Setter Property="FontSize" Value="{atom:FloatingButtonGroupTokenResource ItemFontSizeSM}" />
+            <Setter Property="LetterSpacing" Value="{atom:FloatingButtonGroupTokenResource ItemLetterSpacingSM}" />
+            <Setter Property="DividerLength" Value="{atom:FloatingButtonGroupTokenResource DividerLengthSM}" />
+            <Setter Property="CornerRadius" Value="{atom:FloatingButtonGroupTokenResource TrayRadiusSM}" />
+            <Setter Property="Padding" Value="{atom:FloatingButtonGroupTokenResource TrayPaddingSM}" />
+            <Setter Property="ItemHeight" Value="{atom:FloatingButtonGroupTokenResource ItemHeightSM}" />
+            <Setter Property="ItemPadding" Value="{atom:FloatingButtonGroupTokenResource ItemPaddingSM}" />
+            <Setter Property="ItemRadius" Value="{atom:FloatingButtonGroupTokenResource ItemRadiusSM}" />
+            <Setter Property="ItemSpacing" Value="{atom:FloatingButtonGroupTokenResource ItemSpacingSM}" />
+        </Style>
+        <Style Selector="^:floating">
+            <Setter Property="Background" Value="{atom:FloatingButtonGroupTokenResource FloatingTrayColor}" />
+            <Setter Property="BorderBrush" Value="{atom:FloatingButtonGroupTokenResource FloatingTrayBorderColor}" />
+            <Setter Property="TrayShadow" Value="{atom:FloatingButtonGroupTokenResource FloatingShadow}" />
+        </Style>
+        <Style Selector="^:highlight-pressed">
+            <Setter Property="HighlightBrush" Value="{atom:FloatingButtonGroupTokenResource PressedColor}" />
+        </Style>
+        <Style Selector="^:highlight-visible /template/ Border#PART_Highlight">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

@@ -12,12 +12,18 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Headless;
+using Avalonia.Rendering.Composition;
 using Avalonia.VisualTree;
+using SkiaSharp;
 using ThemeArcGallery.ShowCases.SplitButtons;
 using Xunit;
 using Button = AtomUI.Desktop.Controls.Button;
 using CheckBox = AtomUI.Desktop.Controls.CheckBox;
+using MenuFlyout = AtomUI.Desktop.Controls.MenuFlyout;
+using MenuItem = AtomUI.Desktop.Controls.MenuItem;
+using NumericUpDown = AtomUI.Desktop.Controls.NumericUpDown;
 using Segmented = AtomUI.Desktop.Controls.Segmented;
 using SplitButton = AtomUI.Desktop.Controls.SplitButton;
 
@@ -58,6 +64,147 @@ public sealed class SplitButtonShowcaseTests
             Assert.Contains(primary.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>(),
                 text => text.Text == "Custom" && text.Bounds.Height > 0);
         });
+    }
+
+    [AvaloniaFact]
+    public void ArcComparisonDividerKeepsOneDipOfVisualContrast()
+    {
+        using var scene = new GalleryScenario("split-button");
+        scene.Window.SetRenderScaling(2);
+        scene.Flush();
+
+        var split = Assert.Single(scene.Controls<SplitButton>(), button => button.Name == "ArcComparisonSplitButton");
+        var stroke = DividerStroke(split);
+        Assert.Equal(1, stroke.Bounds.Width);
+        Assert.InRange(DividerContrastWidth(scene, split, stroke), 1.8, 2.1);
+    }
+
+    [AvaloniaFact]
+    public async Task PressedDangerDividerKeepsOneDipOfVisualContrast()
+    {
+        using var scene = new GalleryScenario("split-button");
+        scene.Window.SetRenderScaling(2);
+        var split = Assert.Single(scene.Controls<SplitButton>(), button => Equals(button.Content, "Discard copy"));
+        split.GetVisualAncestors().OfType<Avalonia.Controls.ScrollViewer>().First().Offset = new Vector(0, 650);
+        scene.Flush();
+
+        var primary = Part(split, "semantic-primary");
+        var secondary = Part(split, "semantic-secondary");
+        var stroke = DividerStroke(split);
+        var anchor = scene.Center(secondary);
+        var press = scene.Center(primary);
+        scene.Window.MouseMove(press);
+        scene.Window.MouseDown(press, MouseButton.Left);
+        Assert.True(primary.IsPressed);
+        var visual = ElementComposition.GetElementVisual(split)!;
+        await scene.Until(() => Math.Abs(visual.Scale.X - 0.97) < 0.0001);
+        await Task.Delay(ArcMotionPresets.Standard, TestContext.Current.CancellationToken);
+        Assert.Equal(visual.Scale.X, visual.Scale.Y);
+        Assert.Equal(anchor, scene.Center(secondary));
+        Assert.InRange(DividerContrastWidth(scene, split, stroke), 1.75, 2.1);
+        scene.Window.MouseUp(press, MouseButton.Left);
+    }
+
+    private static Border DividerStroke(SplitButton split) =>
+        Assert.Single(split.GetVisualDescendants().OfType<Border>(), border => border.Name == "PART_SeparatorStroke");
+
+    [AvaloniaTheory]
+    [InlineData("Large", 0)]
+    [InlineData("Discard copy", 650)]
+    public async Task SolidTriggerFillIsContinuousWhileMenuIsOpen(string label, int scrollOffset)
+    {
+        using var scene = new GalleryScenario("split-button");
+        scene.Window.SetRenderScaling(2);
+        var split = Assert.Single(scene.Controls<SplitButton>(),
+            button => button.IsPrimaryButtonType && Equals(button.Content, label));
+        split.GetVisualAncestors().OfType<Avalonia.Controls.ScrollViewer>().First().Offset = new Vector(0, scrollOffset);
+        scene.Flush();
+        var trigger = Part(split, "semantic-secondary");
+        var divider = DividerStroke(split);
+        var anchor = scene.Center(trigger);
+        var flyout = Assert.IsType<MenuFlyout>(split.Flyout);
+        Assert.Equal(1, divider.Bounds.Width);
+
+        scene.Window.MouseMove(anchor);
+        scene.Flush();
+        Assert.True(trigger.IsPointerOver);
+        scene.Click(trigger);
+        await scene.Until(() => flyout.IsOpen && flyout.Popup?.Child?.IsEffectivelyVisible == true);
+        await Task.Delay(ArcMotionPresets.Standard, TestContext.Current.CancellationToken);
+        var hovered = SampleTrigger();
+
+        scene.Window.MouseMove(new Point(600, 480));
+        scene.Flush();
+        await scene.Until(() => !trigger.IsPointerOver);
+        await Task.Delay(ArcMotionPresets.Standard, TestContext.Current.CancellationToken);
+        var unhovered = SampleTrigger();
+        Assert.True(flyout.IsOpen);
+        Assert.Equal(anchor, scene.Center(trigger));
+
+        scene.Press(PhysicalKey.Escape);
+        await scene.Until(() => !flyout.IsOpen && trigger.IsFocused);
+        Assert.Equal(anchor, scene.Center(trigger));
+        Assert.Equal(hovered.Expected, hovered.Actual);
+        Assert.Equal(unhovered.Expected, unhovered.Actual);
+
+        (SKColor[] Expected, SKColor[] Actual) SampleTrigger()
+        {
+            scene.Flush();
+            var origin = trigger.TranslatePoint(default, scene.Window)!.Value;
+            var scale = scene.Window.RenderScaling;
+            var x = (int)(origin.X * scale);
+            var y = (int)((origin.Y + trigger.Bounds.Height / 4) * scale);
+            var insideX = (int)((origin.X + trigger.Bounds.Width / 4) * scale);
+            var top = (int)(origin.Y * scale);
+            using var pixels = CapturePixels(scene);
+            var background = ToPixel(trigger.Background);
+            var primary = ToPixel(Part(split, "semantic-primary").Background);
+            Assert.NotEqual(primary, background);
+            return ([primary, ToPixel(divider.Background), background, background, background],
+                [pixels.GetPixel(x - 3, y), pixels.GetPixel(x - 1, y), pixels.GetPixel(x, y),
+                    pixels.GetPixel(insideX, y), pixels.GetPixel(insideX, top)]);
+        }
+
+        static SKColor ToPixel(IBrush? brush)
+        {
+            var color = Assert.IsAssignableFrom<ISolidColorBrush>(brush).Color;
+            return new SKColor(color.R, color.G, color.B, color.A);
+        }
+    }
+
+    private static double DividerContrastWidth(GalleryScenario scene, SplitButton split, Border stroke)
+    {
+        var visual = ElementComposition.GetElementVisual(split)!;
+        var scale = scene.Window.RenderScaling;
+        var splitOrigin = split.TranslatePoint(default, scene.Window)!.Value;
+        var strokeOrigin = stroke.TranslatePoint(default, split)!.Value;
+        var center = visual.CenterPoint;
+        var x = (splitOrigin.X + center.X + (strokeOrigin.X - center.X) * visual.Scale.X) * scale;
+        var y = (int)((splitOrigin.Y + center.Y + (strokeOrigin.Y + stroke.Bounds.Height / 4 - center.Y) * visual.Scale.Y) * scale);
+        var width = stroke.Bounds.Width * visual.Scale.X * scale;
+        var first = (int)Math.Floor(x) - 3;
+        var last = (int)Math.Ceiling(x + width) + 3;
+        using var pixels = CapturePixels(scene);
+        var left = pixels.GetPixel(first, y).Green;
+        var right = pixels.GetPixel(last - 1, y).Green;
+        var divider = Assert.IsAssignableFrom<ISolidColorBrush>(stroke.Background).Color.G;
+        // On these light-theme examples the green channel measures the seam's contrast against both segments.
+        return Enumerable.Range(first, last - first).Sum(column =>
+        {
+            var surface = column + 0.5 < x + width / 2 ? left : right;
+            return Math.Max(0, pixels.GetPixel(column, y).Green - surface) / (double)(divider - surface);
+        });
+    }
+
+    private static SKBitmap CapturePixels(GalleryScenario scene)
+    {
+        scene.Flush();
+        using var frame = scene.Window.CaptureRenderedFrame();
+        Assert.NotNull(frame);
+        using var stream = new MemoryStream();
+        frame.Save(stream, PngBitmapEncoderOptions.Default);
+        stream.Position = 0;
+        return SKBitmap.Decode(stream);
     }
 
     [AvaloniaFact]
@@ -263,6 +410,82 @@ public sealed class SplitButtonShowcaseTests
         await scene.Until(() => !split.Flyout.IsOpen && preview.AdditionalRoots.Count == 0);
     }
 
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SidebarNavigationRetiresThePinnedSplitButtonPopup(bool semanticParts)
+    {
+        using var scene = new GalleryScenario("split-button");
+        var page = scene.Window.ActivePage!;
+        var dedicatedHost = page.FindControl<ContentControl>("DedicatedShowcaseHost")!;
+        var split = await OpenPinnedPopup();
+        var flyout = split.Flyout!;
+        var popup = flyout.Popup!;
+        var popupContent = Assert.IsAssignableFrom<Control>(popup.Child);
+        var releasedBeforeContentCleared = false;
+        dedicatedHost.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == ContentControl.ContentProperty && change.NewValue is null)
+            {
+                releasedBeforeContentCleared = !flyout.IsOpen && !popup.IsOpen && !popupContent.IsAttachedToVisualTree();
+            }
+        };
+        ClickRoute("Button group");
+        await scene.Until(() => scene.Window.ActivePage?.ViewModel?.Page.Slug == "button-group" &&
+            dedicatedHost.Content is null);
+        Assert.False(flyout.IsOpen);
+        Assert.False(popup.IsOpen);
+        Assert.False(popupContent.IsAttachedToVisualTree());
+        Assert.True(releasedBeforeContentCleared);
+
+        ClickRoute("Split button");
+        await scene.Until(() => scene.Window.ActivePage?.ViewModel?.Page.Slug == "split-button");
+        Assert.NotSame(page, scene.Window.ActivePage);
+        var reopened = await OpenPinnedPopup();
+        Assert.NotSame(split, reopened);
+        Assert.True(reopened.Flyout!.IsOpen);
+
+        async Task<SplitButton> OpenPinnedPopup()
+        {
+            SplitButton owner;
+            if (semanticParts)
+            {
+                var host = Assert.Single(scene.Controls<GalleryShowCaseHost>());
+                host.SelectedTab = GalleryShowCaseTab.SemanticParts;
+                await scene.Until(() => scene.Controls<SemanticPartPreview>().Any());
+                owner = Assert.IsType<SplitButton>(Assert.Single(scene.Controls<SemanticPartPreview>()).PreviewContent);
+            }
+            else
+            {
+                owner = Assert.Single(scene.Controls<SplitButton>(), item => item.Name == "PlacementSplitButton");
+                var pin = Assert.Single(scene.Controls<CheckBox>(), box => Equals(box.Content, "Pin popup open"));
+                pin.BringIntoView();
+                scene.Flush();
+                scene.Click(pin);
+                owner.BringIntoView();
+                scene.Flush();
+            }
+            Assert.True(owner.IsPopupPinnedOpen);
+            Assert.True(owner.ShouldUseOverlayPopup);
+            await scene.Until(() => owner.Flyout is { IsOpen: true, Popup.IsOpen: true });
+            return owner;
+        }
+
+        void ClickRoute(string title)
+        {
+            var navigation = scene.Window.NavigationView.SidebarNavMenu;
+            var label = Assert.Single(navigation.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>(),
+                block => block.Text == title && block.IsEffectivelyVisible);
+            var hit = Assert.IsAssignableFrom<Visual>(scene.Window.InputHitTest(scene.Center(label)));
+            Assert.Same(NavigationRow(label), NavigationRow(hit));
+
+            static Visual NavigationRow(Visual visual) => visual.GetSelfAndVisualAncestors()
+                .First(ancestor => ancestor.GetType().Name == "NavMenuItem");
+
+            scene.Click(label);
+        }
+    }
+
     [AvaloniaFact]
     public async Task CommandExampleReportsHandledClickParameterAndCanExecute()
     {
@@ -320,6 +543,94 @@ public sealed class SplitButtonShowcaseTests
         Assert.True(focusTarget.Focus());
         secondary.Focus(NavigationMethod.Tab);
         await scene.Until(() => popup.IsOpen);
+    }
+
+    [AvaloniaFact]
+    public async Task ReplacingFlyoutInHoverModeStaysOpenWithoutLightDismissFlickerLoop()
+    {
+        using var scene = new GalleryScenario("split-button");
+        var split = Assert.Single(scene.Controls<SplitButton>(), button => button.Name == "PlacementSplitButton");
+        var scrollViewer = split.FindAncestorOfType<Avalonia.Controls.ScrollViewer>();
+        split.BringIntoView();
+        scene.Flush();
+        if (scrollViewer is not null)
+        {
+            scrollViewer.Offset = new Vector(scrollViewer.Offset.X, scrollViewer.Offset.Y + 360);
+            scene.Flush();
+        }
+
+        var secondary = Part(split, "semantic-secondary");
+        var trigger = Assert.Single(scene.Controls<Segmented>(), control => AutomationProperties.GetName(control) == "Trigger");
+        var kind = Assert.Single(scene.Controls<Segmented>(), control => AutomationProperties.GetName(control) == "Flyout content");
+
+        trigger.SelectedItem = FlyoutTriggerType.Hover;
+        split.Placement = PlacementMode.Top;
+        split.IsArrowVisible = true;
+        split.IsPointAtCenter = true;
+        scene.Flush();
+
+        kind.SelectedItem = "Content";
+        scene.Flush();
+        Assert.False(split.Flyout!.IsLightDismissEnabled);
+
+        kind.SelectedItem = "Menu";
+        scene.Flush();
+        Assert.False(split.Flyout!.IsLightDismissEnabled);
+
+        // Also verify direct replacement of SplitButton.Flyout on an Arc-themed SplitButton.
+        var replaced = new MenuFlyout { Items = { new MenuItem { Header = "Fresh item" } } };
+        split.Flyout = replaced;
+        scene.Flush();
+        Assert.False(replaced.IsLightDismissEnabled);
+
+        var opens = 0;
+        var closes = 0;
+        replaced.Opened += (_, _) => opens++;
+        replaced.Closed += (_, _) => closes++;
+
+        var center = scene.Center(secondary);
+        scene.Window.MouseMove(new Point(2, 2));
+        scene.Flush();
+        scene.Window.MouseMove(center);
+        await scene.Until(() => replaced.IsOpen);
+
+        for (var step = 0; step < 12; step++)
+        {
+            await Task.Delay(50, TestContext.Current.CancellationToken);
+            scene.Flush();
+            using var frame = scene.Window.CaptureRenderedFrame();
+            Assert.NotNull(frame);
+        }
+
+        Assert.True(replaced.IsOpen);
+        Assert.True(secondary.IsPointerOver);
+        Assert.Equal(1, opens);
+        Assert.Equal(0, closes);
+
+        scene.Window.MouseMove(new Point(2, 2));
+        await scene.Until(() => !replaced.IsOpen);
+
+        trigger.SelectedItem = FlyoutTriggerType.Focus;
+        split.Flyout = new MenuFlyout { Items = { new MenuItem { Header = "Focus item" } } };
+        scene.Flush();
+        Assert.False(split.Flyout.IsLightDismissEnabled);
+    }
+
+    [AvaloniaFact]
+    public void FlyoutExampleNumericInputsRenderWithAtomTheme()
+    {
+        using var scene = new GalleryScenario("split-button");
+        var card = Assert.Single(scene.Controls<ShowCaseItem>(), item => item.SourceKey == "flyout");
+        card.BringIntoView();
+        scene.Flush();
+
+        foreach (var title in new[] { "Hover enter, ms", "Hover leave, ms", "Gap to flyout" })
+        {
+            var input = Assert.Single(card.GetVisualDescendants().OfType<NumericUpDown>(),
+                control => AutomationProperties.GetName(control) == title);
+            Assert.True(input.Bounds.Width > 0 && input.Bounds.Height > 0,
+                $"Expected visible NumericUpDown for '{title}', got {input.Bounds.Width}x{input.Bounds.Height}.");
+        }
     }
 
     [AvaloniaFact]

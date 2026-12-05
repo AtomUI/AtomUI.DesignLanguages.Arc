@@ -75,7 +75,7 @@ internal static class OverviewInstall
         lines.AddRange(["using Avalonia;", "", "AppBuilder.Configure<App>()", "    .UsePlatformDetect()", "    .WithAtomUIDefaultOptions()"]);
         if (inter)
         {
-            lines.Add("    .WithAtomUIInterFont()");
+            lines.Add("    .WithFontInter()");
         }
         lines.AddRange(["    .UseAtomUI(builder =>", "    {", "        builder.UseDesktopControls();"]);
         lines.AddRange(modules.Select(module => $"        {module}"));

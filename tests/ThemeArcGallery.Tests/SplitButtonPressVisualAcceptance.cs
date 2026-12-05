@@ -83,9 +83,14 @@ public sealed class SplitButtonPressVisualAcceptance(ITestOutputHelper output)
         {
             using var frame = scene.Window.CaptureRenderedFrame();
             Assert.NotNull(frame);
+            var evidenceDirectory = Environment.GetEnvironmentVariable("ARC_GROUP_PRESS_EVIDENCE");
+            if (string.IsNullOrWhiteSpace(evidenceDirectory))
+            {
+                return;
+            }
+
             var namePrefix = baseline ? "before-" : "after-";
-            using var stream = File.Create(Path.Combine(Environment.GetEnvironmentVariable("ARC_GROUP_PRESS_EVIDENCE")!,
-                namePrefix + name + ".png"));
+            using var stream = File.Create(Path.Combine(evidenceDirectory, namePrefix + name + ".png"));
             frame.Save(stream, PngBitmapEncoderOptions.Default);
         }
     }

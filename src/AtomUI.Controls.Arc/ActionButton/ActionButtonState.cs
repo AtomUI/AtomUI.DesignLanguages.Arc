@@ -10,5 +10,8 @@ public enum ActionButtonState
     Pending,
 
     /// <summary>The action finished successfully.</summary>
-    Success
+    Success,
+
+    /// <summary>The action failed and is ready to be retried.</summary>
+    Failure
 }

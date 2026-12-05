@@ -4,7 +4,7 @@
                     xmlns:antd="https://atomui.net/icons/antdesign"
                     xmlns:animations="using:AtomUI.Animations"
                     xmlns:arc="using:AtomUI.Desktop.Controls.Themes.Arc">
-    <ControlTheme x:Key="AtomUI.Theme.Arc.AtomUI.Desktop.Controls.SplitButton" TargetType="atom:SplitButton">
+    <ControlTheme x:Key="{x:Type atom:SplitButton}" TargetType="atom:SplitButton">
         <Setter Property="OpenMotion" Value="{atom:MotionResource DropdownOpen}" />
         <Setter Property="CloseMotion" Value="{atom:MotionResource DropdownClose}" />
         <Setter Property="ShouldUseOverlayPopup" Value="True" />
@@ -22,9 +22,15 @@
         <Setter Property="arc:ArcSplitButtonPress.IsEnabled" Value="True" />
         <Setter Property="Template">
             <ControlTemplate TargetType="atom:SplitButton">
-                <DockPanel Name="PART_MainLayout" LastChildFill="True">
+                <Grid Name="PART_MainLayout" ColumnDefinitions="*,Auto,Auto">
+                    <!-- Back both segment edges so fractional pixels at the join cannot expose the page. -->
+                    <Border Name="PART_SeparatorBacking" Grid.Column="1"
+                            Margin="{CompiledBinding $parent[atom:SplitButton].BorderThickness,
+                                Converter={x:Static arc:ArcSplitButtonGeometry.SeparatorOverlap}}"
+                            Background="{CompiledBinding #PART_SeparatorSpace.Background}"
+                            IsVisible="False" IsHitTestVisible="False" />
                     <atom:Button Name="PART_SecondaryButton" Classes.semantic-secondary="True"
-                                 Classes.arc-split-segment="True" DockPanel.Dock="Right"
+                                 Classes.arc-split-segment="True" Grid.Column="2"
                                  ButtonType="{TemplateBinding EffectiveButtonType}"
                                  Icon="{TemplateBinding OpenIndicator}"
                                  SizeType="{TemplateBinding SizeType}"
@@ -34,15 +40,6 @@
                                  IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                  IsInteractionEffectEnabled="{TemplateBinding IsInteractionEffectEnabled}"
                                  animations:InteractionEffect.Effect="{x:Static animations:InteractionEffect.None}" />
-                    <Border Name="PART_SeparatorSpace" DockPanel.Dock="Right"
-                            Width="{CompiledBinding $parent[atom:SplitButton].BorderThickness.Left}"
-                            Background="{atom:SplitButtonTokenResource ColorBgSolid}"
-                            Opacity="{CompiledBinding #PART_PrimaryButton.Opacity}"
-                            Padding="{CompiledBinding $parent[atom:SplitButton].BorderThickness,
-                                Converter={x:Static arc:ArcSplitButtonGeometry.SeparatorInset}}"
-                            IsVisible="False" IsHitTestVisible="False">
-                        <Border Name="PART_SeparatorStroke" Background="{TemplateBinding SplitSeparatorBrush}" />
-                    </Border>
                     <atom:Button Name="PART_PrimaryButton" Classes.semantic-primary="True"
                                  Classes.arc-split-segment="True" HorizontalAlignment="Stretch"
                                  ButtonType="{TemplateBinding EffectiveButtonType}"
@@ -55,21 +52,27 @@
                                  IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                  IsInteractionEffectEnabled="{TemplateBinding IsInteractionEffectEnabled}"
                                  animations:InteractionEffect.Effect="{x:Static animations:InteractionEffect.None}" />
-                </DockPanel>
+                    <Border Name="PART_SeparatorSpace" Grid.Column="1"
+                            Width="{CompiledBinding $parent[atom:SplitButton].BorderThickness.Left}"
+                            Background="{atom:SplitButtonTokenResource ColorBgSolid}"
+                            Padding="{CompiledBinding $parent[atom:SplitButton].BorderThickness,
+                                Converter={x:Static arc:ArcSplitButtonGeometry.SeparatorInset}}"
+                            IsVisible="False" IsHitTestVisible="False">
+                        <Border Name="PART_SeparatorStroke" Background="{TemplateBinding SplitSeparatorBrush}" />
+                    </Border>
+                </Grid>
             </ControlTemplate>
         </Setter>
-        <Style Selector="^">
-            <atom:SplitButtonSecondaryStyle x:SetterTargetType="atom:Button">
-                <Setter Property="IconWidth" Value="{atom:SplitButtonTokenResource IconSizeXS}" />
-                <Setter Property="IconHeight" Value="{atom:SplitButtonTokenResource IconSizeXS}" />
-            </atom:SplitButtonSecondaryStyle>
+        <Style Selector="^ /template/ atom|Button#PART_SecondaryButton.arc-split-segment">
+            <Setter Property="IconWidth" Value="{atom:SplitButtonTokenResource IconSizeXS}" />
+            <Setter Property="IconHeight" Value="{atom:SplitButtonTokenResource IconSizeXS}" />
         </Style>
         <Style Selector="^[SizeType=Large]">
             <Setter Property="CornerRadius" Value="{atom:SplitButtonTokenResource BorderRadiusLG}" />
-            <atom:SplitButtonSecondaryStyle x:SetterTargetType="atom:Button">
-                <Setter Property="IconWidth" Value="{atom:SplitButtonTokenResource IconSizeSM}" />
-                <Setter Property="IconHeight" Value="{atom:SplitButtonTokenResource IconSizeSM}" />
-            </atom:SplitButtonSecondaryStyle>
+        </Style>
+        <Style Selector="^[SizeType=Large] /template/ atom|Button#PART_SecondaryButton.arc-split-segment">
+            <Setter Property="IconWidth" Value="{atom:SplitButtonTokenResource IconSizeSM}" />
+            <Setter Property="IconHeight" Value="{atom:SplitButtonTokenResource IconSizeSM}" />
         </Style>
         <Style Selector="^[SizeType=Small]">
             <Setter Property="CornerRadius" Value="{atom:SplitButtonTokenResource BorderRadiusSM}" />
@@ -83,36 +86,36 @@
         <Style Selector="^[IsPrimaryButtonType=True] /template/ Border#PART_SeparatorSpace">
             <Setter Property="IsVisible" Value="True" />
         </Style>
+        <Style Selector="^[IsPrimaryButtonType=True]:not(:disabled) /template/ Border#PART_SeparatorBacking">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^[IsPrimaryButtonType=True][IsDanger=False]:disabled /template/ Border#PART_SeparatorSpace">
+            <Setter Property="Opacity" Value="{atom:ButtonTokenResource DisabledOpacity}" />
+        </Style>
         <Style Selector="^[IsPrimaryButtonType=True][IsDanger=True] /template/ Border#PART_SeparatorSpace">
             <Setter Property="Background" Value="{atom:SplitButtonTokenResource ColorError}" />
         </Style>
-        <Style Selector="^[IsPrimaryButtonType=True][IsDanger=False]">
-            <atom:SplitButtonPrimaryStyle x:SetterTargetType="atom:Button">
-                <Setter Property="Color" Value="Default" />
-                <Setter Property="Variant" Value="Solid" />
-            </atom:SplitButtonPrimaryStyle>
-            <atom:SplitButtonSecondaryStyle x:SetterTargetType="atom:Button">
-                <Setter Property="Color" Value="Default" />
-                <Setter Property="Variant" Value="Solid" />
-            </atom:SplitButtonSecondaryStyle>
+        <Style Selector="^[IsPrimaryButtonType=True][IsDanger=False] /template/ atom|Button#PART_PrimaryButton.arc-split-segment">
+            <Setter Property="Color" Value="Default" />
+            <Setter Property="Variant" Value="Solid" />
+        </Style>
+        <Style Selector="^[IsPrimaryButtonType=True][IsDanger=False] /template/ atom|Button#PART_SecondaryButton.arc-split-segment">
+            <Setter Property="Color" Value="Default" />
+            <Setter Property="Variant" Value="Solid" />
         </Style>
         <Style Selector="^:flyout-open">
             <Setter Property="arc:ArcSplitButtonIndicator.IsOpen" Value="True" />
         </Style>
-        <Style Selector="^[IsPrimaryButtonType=True][IsDanger=False]:flyout-open:not(:disabled)">
-            <atom:SplitButtonSecondaryStyle x:SetterTargetType="atom:Button">
-                <Setter Property="Background" Value="{atom:SplitButtonTokenResource ColorBgSolidActive}" />
-            </atom:SplitButtonSecondaryStyle>
+        <Style Selector="^[IsPrimaryButtonType=True][IsDanger=False]:flyout-open:not(:disabled) /template/ atom|Button#PART_SecondaryButton.arc-split-segment">
+            <Setter Property="Background" Value="{atom:SplitButtonTokenResource ColorBgSolidActive}" />
+            <Setter Property="BorderBrush" Value="{atom:SplitButtonTokenResource ColorBgSolidActive}" />
         </Style>
-        <Style Selector="^[IsPrimaryButtonType=False][IsDanger=False]:flyout-open:not(:disabled)">
-            <atom:SplitButtonSecondaryStyle x:SetterTargetType="atom:Button">
-                <Setter Property="Background" Value="{atom:SplitButtonTokenResource ColorFillTertiary}" />
-            </atom:SplitButtonSecondaryStyle>
+        <Style Selector="^[IsPrimaryButtonType=False][IsDanger=False]:flyout-open:not(:disabled) /template/ atom|Button#PART_SecondaryButton.arc-split-segment">
+            <Setter Property="Background" Value="{atom:SplitButtonTokenResource ColorFillTertiary}" />
         </Style>
-        <Style Selector="^[IsPrimaryButtonType=True][IsDanger=True]:flyout-open:not(:disabled)">
-            <atom:SplitButtonSecondaryStyle x:SetterTargetType="atom:Button">
-                <Setter Property="Background" Value="{atom:SplitButtonTokenResource ColorErrorHover}" />
-            </atom:SplitButtonSecondaryStyle>
+        <Style Selector="^[IsPrimaryButtonType=True][IsDanger=True]:flyout-open:not(:disabled) /template/ atom|Button#PART_SecondaryButton.arc-split-segment">
+            <Setter Property="Background" Value="{atom:SplitButtonTokenResource ColorErrorHover}" />
+            <Setter Property="BorderBrush" Value="{atom:SplitButtonTokenResource ColorErrorHover}" />
         </Style>
     </ControlTheme>
 </ResourceDictionary>

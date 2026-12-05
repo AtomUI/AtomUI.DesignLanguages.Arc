@@ -13,7 +13,7 @@ internal static class Program
                   .UseGalleryRouting()
                   .UsePlatformDetect()
                   .WithAtomUIDefaultOptions()
-                  .WithAtomUIInterFont()
+                  .WithFontInter()
                   .UseAtomUI(builder =>
                   {
                       GalleryTheme.Configure(builder);

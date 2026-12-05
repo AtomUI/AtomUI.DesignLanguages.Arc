@@ -13,6 +13,8 @@ namespace AtomUI.Controls.Arc;
 [PseudoClasses(":action-pending")]
 public abstract class AbstractActionButton : Button
 {
+    #region 公共属性定义
+
     public static readonly StyledProperty<string> LabelProperty =
         AvaloniaProperty.Register<AbstractActionButton, string>(nameof(Label), string.Empty);
 
@@ -52,7 +54,7 @@ public abstract class AbstractActionButton : Button
         set => SetValue(SuccessLabelProperty, value);
     }
 
-    /// <summary>Gets or sets the success duration in milliseconds. A nonpositive value keeps success until the next activation.</summary>
+    /// <summary>Gets or sets the outcome duration in milliseconds. A nonpositive value keeps the feedback until the next activation.</summary>
     public int ResetAfterMs
     {
         get => GetValue(ResetAfterMsProperty);
@@ -71,18 +73,30 @@ public abstract class AbstractActionButton : Button
     /// <summary>Gets the current phase.</summary>
     public ActionButtonState State => _state;
 
-    /// <summary>Occurs after an action throws and the button has returned to idle.</summary>
-    public event EventHandler<Exception>? ActionFailed;
-
     /// <summary>The label of the current phase.</summary>
-    protected string DisplayLabel => State switch
+    protected virtual string DisplayLabel => State switch
     {
         ActionButtonState.Pending => PendingLabel,
         ActionButtonState.Success => SuccessLabel,
         _ => Label
     };
 
-    private CancellationTokenSource? _execution;
+    /// <summary>Gets whether the action shows a pending phase while it runs.</summary>
+    protected virtual bool ShowsPendingState => true;
+
+    /// <summary>Gets the phase presented after an unsuccessful action.</summary>
+    protected virtual ActionButtonState FailureState => ActionButtonState.Idle;
+
+    #endregion
+
+    #region 公共事件定义
+
+    /// <summary>Occurs after an action throws and the failure presentation has been applied.</summary>
+    public event EventHandler<Exception>? ActionFailed;
+
+    #endregion
+
+    private readonly ButtonActionRun _actionRun = new();
     private IDisposable? _reset;
 
     protected AbstractActionButton()
@@ -92,12 +106,12 @@ public abstract class AbstractActionButton : Button
 
     protected override async void OnClick()
     {
-        if (_execution is not null || !IsEffectivelyEnabled)
+        if (_actionRun.IsRunning || !IsEffectivelyEnabled)
         {
             return;
         }
 
-        if (Action is not { } action)
+        if (ResolveAction() is not { } action)
         {
             base.OnClick();
             return;
@@ -105,9 +119,11 @@ public abstract class AbstractActionButton : Button
 
         _reset?.Dispose();
         _reset = null;
-        using var execution = new CancellationTokenSource();
-        _execution = execution;
-        SetState(ActionButtonState.Pending);
+        using var execution = _actionRun.Begin();
+        if (ShowsPendingState)
+        {
+            SetState(ActionButtonState.Pending);
+        }
 
         Exception? failure = null;
         try
@@ -123,28 +139,20 @@ public abstract class AbstractActionButton : Button
             failure = exception;
         }
 
-        if (_execution != execution)
+        if (!_actionRun.Complete(execution))
         {
             return;
         }
 
-        _execution = null;
         if (failure is not null)
         {
-            SetState(ActionButtonState.Idle);
+            Complete(FailureState);
             ActionFailed?.Invoke(this, failure);
             return;
         }
 
-        if (ResetAfterMs > 0)
-        {
-            _reset = DispatcherTimer.RunOnce(() =>
-            {
-                _reset = null;
-                SetState(ActionButtonState.Idle);
-            }, TimeSpan.FromMilliseconds(ResetAfterMs));
-        }
-        SetState(ActionButtonState.Success);
+        Complete(ActionButtonState.Success);
+        OnActionSucceeded();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -152,8 +160,7 @@ public abstract class AbstractActionButton : Button
         base.OnDetachedFromVisualTree(e);
         _reset?.Dispose();
         _reset = null;
-        var execution = _execution;
-        _execution = null;
+        var execution = _actionRun.Abandon();
         SetState(ActionButtonState.Idle);
         // Signal after the control has relinquished ownership of the operation.
         execution?.Cancel();
@@ -169,21 +176,43 @@ public abstract class AbstractActionButton : Button
         }
     }
 
+    /// <summary>Resolves the operation for the current activation.</summary>
+    protected virtual Func<CancellationToken, Task>? ResolveAction() => Action;
+
+    /// <summary>Reports a successful operation after its feedback has been presented.</summary>
+    protected virtual void OnActionSucceeded()
+    {
+    }
+
     /// <summary>Updates the platform presentation after the state or one of its labels changes.</summary>
     protected virtual void OnPresentationChanged()
     {
     }
 
-    private void SetState(ActionButtonState state)
+    private void Complete(ActionButtonState state)
     {
-        if (SetAndRaise(StateProperty, ref _state, state))
+        if (state != ActionButtonState.Idle && ResetAfterMs > 0)
+        {
+            _reset = DispatcherTimer.RunOnce(() =>
+            {
+                _reset = null;
+                SetState(ActionButtonState.Idle);
+            }, TimeSpan.FromMilliseconds(ResetAfterMs));
+        }
+        SetState(state, refresh: state != ActionButtonState.Idle);
+    }
+
+    private void SetState(ActionButtonState state, bool refresh = false)
+    {
+        if (SetAndRaise(StateProperty, ref _state, state) || refresh)
         {
             PseudoClasses.Set(":action-pending", State == ActionButtonState.Pending);
             UpdatePresentation();
         }
     }
 
-    private void UpdatePresentation()
+    /// <summary>Updates the accessible item status and the visible feedback.</summary>
+    protected void UpdatePresentation()
     {
         SetCurrentValue(AutomationProperties.ItemStatusProperty, State == ActionButtonState.Idle ? null : DisplayLabel);
         OnPresentationChanged();

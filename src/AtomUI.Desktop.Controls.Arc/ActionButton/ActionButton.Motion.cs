@@ -13,6 +13,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaTextBlock = Avalonia.Controls.TextBlock;
+using static AtomUI.Desktop.Controls.Arc.ButtonMotion;
 
 namespace AtomUI.Desktop.Controls.Arc;
 
@@ -376,34 +377,4 @@ public sealed partial class ActionButton
 
     private static T Global<T>(ControlTokenAccessor? tokens, SharedTokenKind kind) =>
         tokens.HasValue ? tokens.Value.GetEffectiveGlobal<T>(kind) : default!;
-
-    private static void TweenScale(ScaleTransform target, double start, double end, TimeSpan duration, Easing? easing)
-    {
-        target.Transitions = null;
-        target.ScaleX = target.ScaleY = duration > TimeSpan.Zero ? start : end;
-        if (start != end && duration > TimeSpan.Zero)
-        {
-            target.Transitions =
-            [
-                new DoubleTransition { Property = ScaleTransform.ScaleXProperty, Duration = duration, Easing = easing ?? Linear },
-                new DoubleTransition { Property = ScaleTransform.ScaleYProperty, Duration = duration, Easing = easing ?? Linear }
-            ];
-            target.ScaleX = target.ScaleY = end;
-        }
-    }
-
-    private static void Tween(Animatable target, StyledProperty<double> property, double start, double end,
-        TimeSpan duration, Easing? easing, TimeSpan delay = default)
-    {
-        target.Transitions = null;
-        if (start != end && duration > TimeSpan.Zero)
-        {
-            target.SetCurrentValue(property, start);
-            target.Transitions =
-            [
-                new DoubleTransition { Property = property, Duration = duration, Delay = delay, Easing = easing ?? Linear }
-            ];
-        }
-        target.SetCurrentValue(property, end);
-    }
 }

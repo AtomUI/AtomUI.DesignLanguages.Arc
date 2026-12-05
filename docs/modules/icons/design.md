@@ -23,6 +23,8 @@ Icon morph 参考框为 24 × 24，默认描边 1.75，线帽及连接为圆形�
 | `Copy()` | Lucide 1.47.0 的 [copy](https://github.com/lucide-icons/lucide/blob/1.47.0/icons/copy.svg) | 使用 Arc Copy button 的 1.75 描边 |
 | `Success()` | [Arc Copy button](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/components/copy-button/copy-button.tsx) 的 DrawnCheck 终态 | 1.75，圆端和圆角连接 |
 | `MenuChevron()` | Lucide 1.47.0 的 [chevron-down](https://github.com/lucide-icons/lucide/blob/1.47.0/icons/chevron-down.svg)，含 Feather 归属 | 使用 Arc Button group 的 1.75 描边 |
+| `Link()`、`Duplicate()`、`Archive()`、`RestoreArchive()` | Lucide 1.47.0 的 [link](https://github.com/lucide-icons/lucide/blob/1.47.0/icons/link.svg)、[copy-plus](https://github.com/lucide-icons/lucide/blob/1.47.0/icons/copy-plus.svg)、[archive](https://github.com/lucide-icons/lucide/blob/1.47.0/icons/archive.svg) 和 [archive-restore](https://github.com/lucide-icons/lucide/blob/1.47.0/icons/archive-restore.svg) | 1.75，圆端和圆角连接 |
+| `Minus()`、`Save()`、`Preview()`、`Edit()` | Lucide 1.47.0 的 [minus](https://github.com/lucide-icons/lucide/blob/1.47.0/icons/minus.svg)、[save](https://github.com/lucide-icons/lucide/blob/1.47.0/icons/save.svg)、[eye](https://github.com/lucide-icons/lucide/blob/1.47.0/icons/eye.svg) 和 [pencil](https://github.com/lucide-icons/lucide/blob/1.47.0/icons/pencil.svg) | 1.75，圆端和圆角连接 |
 
 共用主题包携带 Lucide ISC、随 Lucide 保留的 Feather MIT 和 arc-library MIT 原文。标准 AtomUI 控件自带的既有图标继续由其原包提供。后续引入的图形按对应源名称登记。复制成功的描边动画与菜单图标翻转由各自场景实现。[Lucide 1.47.0 许可](https://github.com/lucide-icons/lucide/blob/1.47.0/LICENSE) · [arc-library 许可](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/LICENSE)
 

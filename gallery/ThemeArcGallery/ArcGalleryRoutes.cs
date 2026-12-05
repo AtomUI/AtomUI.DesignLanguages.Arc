@@ -1,7 +1,7 @@
 using AtomUI.Icons.AntDesign;
 using AtomUI.Toolkits.GalleryBase.Configuration;
 using ReactiveUI;
-using ThemeArcGallery.ShowCases.SplitButtons;
+using ThemeArcGallery.ShowCases;
 
 namespace ThemeArcGallery;
 
@@ -27,7 +27,7 @@ internal static class ArcGalleryRoutes
             (Func<Avalonia.Controls.PathIcon>)(() => new GithubOutlined())));
         options.Shell.SidebarWidth = 280;
         options.SourceCodeDisplay.IsEnabled = true;
-        options.SourceCodeDisplay.SnippetProvider = new SplitButtonCodeSnippets();
+        options.SourceCodeDisplay.SnippetProvider = new ArcShowCaseCodeSnippets();
         options.Navigation.DefaultRoute = "start";
         options.Navigation.DefaultOpenKeys.Add("Components");
         options.Navigation.AddPage("start", "Overview", (Func<Avalonia.Controls.PathIcon>)(() => new HomeOutlined()));

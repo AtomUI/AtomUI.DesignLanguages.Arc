@@ -2,6 +2,8 @@ using AtomUI.DesignLanguages.Arc;
 using AtomUI.Generated.AtomUIControlsThemesArc;
 using AtomUI.Theme.Languages;
 
+[assembly: DesignLanguageThemePackage(typeof(ArcLanguage))]
+
 namespace AtomUI.Controls.Themes.Arc;
 
 /// <summary>Registers Arc values for the shared AtomUI control package.</summary>

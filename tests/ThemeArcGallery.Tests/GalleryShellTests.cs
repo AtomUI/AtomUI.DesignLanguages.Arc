@@ -1,6 +1,7 @@
 using AtomUI;
 using AtomUI.DesignLanguages.Arc;
 using AtomUI.Desktop.Controls;
+using AtomUI.Desktop.Controls.Arc;
 using AtomUI.Theme;
 using AtomUI.Toolkits.GalleryBase.Controls;
 using AtomUI.Toolkits.GalleryBase.Shell;
@@ -38,8 +39,8 @@ public sealed class GalleryShellTests
     {
         var titleMatch = Assert.Single(GalleryCatalog.Find("Button group"), page => page.Slug == "button-group");
         var compactSpace = GalleryCatalog.Find("AtomUI.Desktop.Controls.CompactSpace");
-        Assert.Contains(titleMatch, compactSpace);
         Assert.Contains(compactSpace, page => page.Slug == "desktop-layout");
+        Assert.Contains(titleMatch, GalleryCatalog.Find("AtomUI.Desktop.Controls.Arc.ButtonGroup"));
         Assert.Contains(titleMatch, GalleryCatalog.Find("Button"));
         Assert.Equal("https://uiarc.dev/components/button-group", titleMatch.Reference?.AbsoluteUri);
     }
@@ -78,7 +79,7 @@ public sealed class GalleryShellTests
         await scene.Until(() => code.Text!.Contains("WithInitialDesignLanguage<ArcLanguage>", StringComparison.Ordinal));
         Assert.Contains("builder.UseDesktopDataGrid();", code.Text);
         Assert.Contains(".AddDesktopDataGrid()", code.Text);
-        Assert.Contains(".WithAtomUIInterFont()", code.Text);
+        Assert.Contains(".WithFontInter()", code.Text);
         Assert.DoesNotContain("ColorPicker", code.Text);
         scene.Click(dataGrid);
         scene.Click(inter);
@@ -226,13 +227,12 @@ public sealed class GalleryShellTests
             Assert.Equal(ThemeVariant.Dark, window.ActualThemeVariant);
             Assert.Equal(ArcMotionMode.Reduced, ArcMotion.GetMode(navigation));
 
-            page.FindControl<TabControl>("CodeTabs")!.SelectedIndex = 1;
-            var copy = page.FindControl<Button>("CopyCodeButton")!;
-            Assert.True(copy.Focus());
+            var share = Assert.Single(page.GetVisualDescendants().OfType<ButtonGroupItem>(), item => item.Label == "Share");
+            Assert.True(share.Focus());
             window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
             window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
             Flush(window);
-            Assert.Contains("ArcCommandGroup.Create", services.CopiedText);
+            Assert.Equal("https://uiarc.dev/components/button-group", services.CopiedText);
             Assert.Same(window, services.Owner);
 
             window.NavigateToPage("start");

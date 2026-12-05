@@ -12,7 +12,6 @@ using Avalonia.Layout;
 using Button = AtomUI.Desktop.Controls.Button;
 using CheckBox = AtomUI.Desktop.Controls.CheckBox;
 using TextBlock = Avalonia.Controls.TextBlock;
-using SelectableTextBlock = Avalonia.Controls.SelectableTextBlock;
 using ToolTip = Avalonia.Controls.ToolTip;
 
 namespace ThemeArcGallery.Features.Buttons;
@@ -61,62 +60,6 @@ internal static class ActionButtonShowcases
         return new StackPanel { Spacing = 12, Children = { fail, actionSlot, error } };
     }
 
-    internal static Control Copy(GalleryPreviewContext context)
-    {
-        const string reference = "https://uiarc.dev/components/copy-button";
-        var status = LiveStatus();
-        var copy = ArcActionButtons.CreateCopy(reference, "Copy link",
-            (text, cancellation) => context.Services.CopyTextAsync(context.Window, text, cancellation),
-            value => ShowReceipt(status, value, "Copied"));
-        return new StackPanel
-        {
-            Spacing = 12,
-            Children = { new SelectableTextBlock { Text = reference }, copy, status }
-        };
-    }
-
-    internal static Control Swap(GalleryPreviewContext context)
-    {
-        var status = LiveStatus();
-        var active = false;
-        var fail = new CheckBox { Content = "Fail the next change" };
-        var button = new Button
-        {
-            Color = ButtonColor.Default, Variant = ButtonVariant.Outlined,
-            HorizontalAlignment = HorizontalAlignment.Left
-        };
-        var forward = ArcIcons.Forward();
-        var success = ArcIcons.Success();
-        _ = new ArcButtonAction(button, async cancellation =>
-        {
-            using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellation, context.Cancellation);
-            var shouldFail = fail.IsChecked == true;
-            fail.IsChecked = false;
-            await Task.Delay(450, linked.Token);
-            if (!shouldFail)
-            {
-                active = !active;
-            }
-            return !shouldFail;
-        }, state =>
-        {
-            var action = active ? "Stop following" : "Follow updates";
-            button.Content = state == ArcButtonActionState.Working ? "Updating" : action;
-            AutomationProperties.SetName(button, action);
-            button.Icon = active ? success : forward;
-            status.Text = state switch
-            {
-                ArcButtonActionState.Working => "Updating",
-                ArcButtonActionState.Succeeded => active ? "Following updates" : "Updates stopped",
-                ArcButtonActionState.Failed => "Could not change notifications",
-                ArcButtonActionState.Cancelled => "Cancelled",
-                _ => null
-            };
-        });
-
-        return new StackPanel { Spacing = 12, Children = { fail, button, status } };
-    }
-
     internal static Control IconMorph(GalleryPreviewContext _)
     {
         var menu = new TextBlock { Text = "Document actions", IsVisible = false };
@@ -161,11 +104,5 @@ internal static class ActionButtonShowcases
         var status = new TextBlock();
         AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
         return status;
-    }
-
-    private static void ShowReceipt(TextBlock status, string value, string buttonReceipt)
-    {
-        status.Height = string.IsNullOrEmpty(value) || value == buttonReceipt ? 0 : double.NaN;
-        status.Text = value;
     }
 }

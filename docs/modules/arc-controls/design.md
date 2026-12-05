@@ -7,9 +7,9 @@ ActionButton 用于保存、发布等单次异步操作。按钮内依次呈现�
 | 工程 | 职责 |
 | --- | --- |
 | `AtomUI.Controls.Arc` | `AbstractActionButton` 拥有操作、取消、状态、标签和可访问状态。抽象 `AbstractActionButtonToken` 定义跨端共享的排版、图标和动效词汇。 |
-| `AtomUI.Desktop.Controls.Arc` | `ActionButton`、终端 `ActionButtonToken`、默认 AXAML 模板和桌面输入反馈。应用通过 `UseDesktopArcControls()` 注册。 |
+| `AtomUI.Desktop.Controls.Arc` | 桌面控件、终端 Own Token、默认 AXAML 模板和桌面输入反馈。应用通过 `UseDesktopArcControls()` 注册。 |
 | `AtomUI.DesignLanguages.Arc` | 保存跨端共享的 Arc 动效时序与曲线。 |
-| `AtomUI.Desktop.Controls.Themes.Arc` | 通过 `AddDesktopControls()` 注册桌面 `ActionButtonToken` 的 Arc 取值，并提供多语言应用所需的通用取值。 |
+| `AtomUI.Desktop.Controls.Themes.Arc` | 通过 `AddDesktopControls()` 注册 Arc 取值。 |
 | 后续手机端 | 手机的具体类型继承 `AbstractActionButton`，终端 Token 继承 `AbstractActionButtonToken`。手机模板负责触控尺寸及反馈，由对应的手机主题值包提供 Arc 取值。 |
 
 ## 应用接入

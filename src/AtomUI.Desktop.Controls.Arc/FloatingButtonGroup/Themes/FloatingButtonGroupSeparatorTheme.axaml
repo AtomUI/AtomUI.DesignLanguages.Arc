@@ -1,0 +1,26 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:atom="https://atomui.net"
+                    x:ClassModifier="internal">
+    <ControlTheme x:Key="{x:Type atom:FloatingButtonGroupSeparator}" TargetType="atom:FloatingButtonGroupSeparator"
+                  x:DataType="atom:FloatingButtonGroupSeparator">
+        <Setter Property="Background" Value="{atom:FloatingButtonGroupTokenResource DividerColor}" />
+        <Setter Property="Width" Value="{atom:FloatingButtonGroupTokenResource DividerThickness}" />
+        <Setter Property="LineLength" Value="{atom:FloatingButtonGroupTokenResource DividerLength}" />
+        <Setter Property="Height" Value="{CompiledBinding LineLength, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="Margin" Value="{atom:FloatingButtonGroupTokenResource DividerMargin}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" />
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^[TrayOrientation=Vertical]">
+            <Setter Property="Width" Value="{CompiledBinding LineLength, RelativeSource={RelativeSource Self}}" />
+            <Setter Property="Margin" Value="{atom:FloatingButtonGroupTokenResource DividerMarginVertical}" />
+            <Setter Property="Height" Value="{atom:FloatingButtonGroupTokenResource DividerThickness}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

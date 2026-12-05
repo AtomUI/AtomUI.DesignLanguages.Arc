@@ -1,0 +1,12 @@
+<atom:CopyButton xmlns="https://github.com/avaloniaui"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:atom="https://atomui.net"
+                 Label="Copy">
+    <atom:CopyButton.Styles>
+        <Style Selector="atom|CopyButton">
+            <atom:CopyButtonGlyphStyle x:SetterTargetType="Grid">
+                <Setter Property="ZIndex" Value="7" />
+            </atom:CopyButtonGlyphStyle>
+        </Style>
+    </atom:CopyButton.Styles>
+</atom:CopyButton>

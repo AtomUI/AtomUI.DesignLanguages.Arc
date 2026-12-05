@@ -1,0 +1,125 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:atom="https://atomui.net"
+                    x:ClassModifier="internal">
+    <ControlTheme x:Key="{x:Type atom:CopyButton}" TargetType="atom:CopyButton">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="MinHeight" Value="{atom:CopyButtonTokenResource ButtonHeight}" />
+        <Setter Property="FontSize" Value="{atom:CopyButtonTokenResource LabelSize}" />
+        <Setter Property="LetterSpacing" Value="{atom:CopyButtonTokenResource LabelLetterSpacing}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Padding" Value="{atom:CopyButtonTokenResource ContentPadding}" />
+        <Setter Property="CornerRadius" Value="{atom:CopyButtonTokenResource ButtonRadius}" />
+        <Setter Property="BorderThickness" Value="{atom:CopyButtonTokenResource FrameThickness}" />
+        <Setter Property="BorderBrush" Value="{atom:CopyButtonTokenResource ColorBorder}" />
+        <Setter Property="Background" Value="{atom:CopyButtonTokenResource ColorBgContainer}" />
+        <Setter Property="Foreground" Value="{atom:CopyButtonTokenResource ColorText}" />
+        <Setter Property="IsMotionEnabled" Value="{atom:CopyButtonTokenResource EnableMotion}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel Background="Transparent">
+                    <Border Name="PART_Surface" Classes.semantic-surface="True"
+                            Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}">
+                        <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
+                        <StackPanel Orientation="Horizontal" Spacing="{atom:CopyButtonTokenResource ContentSpacing}"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <Grid Classes.semantic-glyph="True"
+                                  Width="{atom:CopyButtonTokenResource GlyphSize}"
+                                  Height="{atom:CopyButtonTokenResource GlyphSize}"
+                                  AutomationProperties.AccessibilityView="Raw">
+                                <Border Name="PART_IdleGlyph" Classes="copy-glyph active-glyph">
+                                    <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
+                                    <Viewbox>
+                                        <!-- layout: Lucide copy glyph coordinate system. -->
+                                        <Canvas Width="24" Height="24">
+                                            <!-- layout: Stroke width in glyph coordinates. -->
+                                            <Path Data="M11.5 9h7a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 9 18.5v-7A2.5 2.5 0 0 1 11.5 9Z M5 15c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2h8c1.1 0 2 .9 2 2"
+                                                  Stroke="{TemplateBinding Foreground}" StrokeThickness="1.75"
+                                                  StrokeLineCap="Round" StrokeJoin="Round" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Border>
+                                <Border Name="PART_CopiedGlyph" Classes="copy-glyph">
+                                    <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
+                                    <Viewbox>
+                                        <!-- layout: Check glyph coordinate system. -->
+                                        <Canvas Width="24" Height="24">
+                                            <!-- layout: Stroke width in glyph coordinates. -->
+                                            <Path Data="M5 12.5l4.5 4.5L19 7.5" Stroke="{atom:CopyButtonTokenResource ColorSuccess}"
+                                                  StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Border>
+                                <Border Name="PART_FailedGlyph" Classes="copy-glyph">
+                                    <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
+                                    <Viewbox>
+                                        <!-- layout: Alert glyph coordinate system. -->
+                                        <Canvas Width="24" Height="24">
+                                            <!-- layout: Stroke width in glyph coordinates. -->
+                                            <Path Data="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0Z M12 7.5v5 M12 16.2h.01"
+                                                  Stroke="{atom:CopyButtonTokenResource ColorError}" StrokeThickness="2"
+                                                  StrokeLineCap="Round" StrokeJoin="Round" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Border>
+                            </Grid>
+                            <Grid Name="PART_LabelSlot" AutomationProperties.AccessibilityView="Raw">
+                                <TextBlock Text="{TemplateBinding Label}" Opacity="0" AutomationProperties.AccessibilityView="Raw" />
+                                <TextBlock Text="{TemplateBinding SuccessLabel}" Opacity="0" AutomationProperties.AccessibilityView="Raw" />
+                                <TextBlock Text="{TemplateBinding FailureLabel}" Opacity="0" AutomationProperties.AccessibilityView="Raw" />
+                                <Canvas>
+                                    <TextBlock Name="PART_PreviousLabel" IsVisible="False" AutomationProperties.AccessibilityView="Raw">
+                                        <TextBlock.RenderTransform><TranslateTransform /></TextBlock.RenderTransform>
+                                    </TextBlock>
+                                </Canvas>
+                                <TextBlock Name="PART_Label" Classes.semantic-label="True"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           AutomationProperties.AccessibilityView="Raw">
+                                    <TextBlock.RenderTransform><TranslateTransform /></TextBlock.RenderTransform>
+                                </TextBlock>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    <Border Name="PART_FocusRing" IsVisible="False" IsHitTestVisible="False"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            BorderBrush="{atom:CopyButtonTokenResource ColorFocusBorder}"
+                            BorderThickness="{atom:CopyButtonTokenResource FocusVisualBorderThickness}" />
+                    <Canvas IsHitTestVisible="False">
+                        <TextBlock Name="PART_Announcement" Opacity="0" AutomationProperties.LiveSetting="Polite" />
+                    </Canvas>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ Border.copy-glyph:not(.active-glyph)">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="^:plain">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Foreground" Value="{atom:CopyButtonTokenResource ColorTextSecondary}" />
+        </Style>
+        <Style Selector="^:mouse-over:not(:disabled), ^:pressed:not(:disabled)">
+            <Setter Property="Background" Value="{atom:CopyButtonTokenResource HoverBackground}" />
+            <Setter Property="Foreground" Value="{atom:CopyButtonTokenResource ColorText}" />
+        </Style>
+        <Style Selector="^:icon-only">
+            <Setter Property="Width" Value="{atom:CopyButtonTokenResource ButtonHeight}" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="^:icon-only /template/ Grid#PART_LabelSlot">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="{atom:CopyButtonTokenResource DisabledOpacity}" />
+            <Setter Property="Cursor" Value="No" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

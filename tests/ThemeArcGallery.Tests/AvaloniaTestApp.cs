@@ -16,14 +16,7 @@ namespace ThemeArcGallery.Tests;
 
 public static class AvaloniaTestApp
 {
-    public static AppBuilder BuildAvaloniaApp() =>
-        CreateHeadlessApp(builder =>
-        {
-            GalleryTheme.Configure(builder);
-            builder.UseAntDesign(language => language.AddDesktopColorPicker()
-                                                     .AddDesktopDataGrid()
-                                                     .WithDefaultTheme(AntDesignThemes.DaybreakBlue));
-        });
+    public static AppBuilder BuildAvaloniaApp() => CreateHeadlessApp(GalleryTheme.Configure);
 
     internal static AppBuilder CreateHeadlessApp(Action<IAtomUIBuilder> configure)
     {
@@ -31,12 +24,29 @@ public static class AvaloniaTestApp
                          .UseGalleryRouting()
                          .UseSkia()
                          .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
-                         .WithAtomUIInterFont()
+                         .WithFontInter()
                          .UseAtomUI(configure);
     }
 }
 
 internal sealed partial class TestApplication : Application;
+
+public static class FrameworkLanguageTestApp
+{
+    public static AppBuilder BuildAvaloniaApp() =>
+        AvaloniaTestApp.CreateHeadlessApp(builder =>
+        {
+            // The test assembly carries translation bundles for all three framework packages.
+            builder.UseDesktopControls();
+            builder.UseDesktopColorPicker();
+            builder.UseDesktopDataGrid();
+            builder.UseArc(language => language.AddDesktopColorPicker().AddDesktopDataGrid());
+            builder.UseAntDesign(language => language.AddDesktopColorPicker()
+                                                     .AddDesktopDataGrid()
+                                                     .WithDefaultTheme(AntDesignThemes.DaybreakBlue));
+            builder.WithInitialDesignLanguage<ArcLanguage>();
+        });
+}
 
 public static class ArcLanguageTestApp
 {

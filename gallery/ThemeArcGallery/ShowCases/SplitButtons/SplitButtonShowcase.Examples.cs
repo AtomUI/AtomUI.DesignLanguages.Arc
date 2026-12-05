@@ -21,6 +21,7 @@ using Flyout = AtomUI.Desktop.Controls.Flyout;
 using MenuFlyout = AtomUI.Desktop.Controls.MenuFlyout;
 using MenuItem = AtomUI.Desktop.Controls.MenuItem;
 using MenuSeparator = AtomUI.Desktop.Controls.MenuSeparator;
+using NumericUpDown = AtomUI.Desktop.Controls.NumericUpDown;
 using Segmented = AtomUI.Desktop.Controls.Segmented;
 using SplitButton = AtomUI.Desktop.Controls.SplitButton;
 using TextBlock = Avalonia.Controls.TextBlock;
@@ -226,12 +227,17 @@ internal sealed partial class SplitButtonShowcase
         var kind = Choice("Flyout content", new[] { "Menu", "Content", "None" }, 0, value =>
         {
             split.Flyout?.Hide();
-            split.Flyout = value switch
+            var flyout = value switch
             {
                 "Menu" => ExampleMenu(),
                 "Content" => new Flyout { Content = new TextBlock { Text = "Document actions" } },
                 _ => null
             };
+            if (flyout is not null)
+            {
+                flyout.IsLightDismissEnabled = split.TriggerType == FlyoutTriggerType.Click;
+            }
+            split.Flyout = flyout;
         });
         return Column(kind, trigger, Row(enter, leave), placement, Row(anchor, gravity), gap,
             Row(Toggle("Show popup arrow", false, value => split.IsArrowVisible = value),
@@ -334,9 +340,10 @@ internal sealed partial class SplitButtonShowcase
 
     private static Control Number(string title, double? value, Action<double?> change)
     {
-        var number = new Avalonia.Controls.NumericUpDown
+        var number = new NumericUpDown
         {
-            Minimum = 0, Value = (decimal?)value, Increment = 1, HorizontalAlignment = HorizontalAlignment.Left,
+            Minimum = 0, Value = (decimal?)value, Increment = 1, MinWidth = 140,
+            SizeType = CustomizableSizeType.Small, HorizontalAlignment = HorizontalAlignment.Left,
             PlaceholderText = "Theme default"
         };
         AutomationProperties.SetName(number, title);

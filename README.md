@@ -1,14 +1,14 @@
 # AtomUI.DesignLanguages.Arc
 
-Arc 是面向 AtomUI 桌面应用的设计语言，基于 AtomUI 6.3.1 和 Avalonia 12.2.0。Arc Gallery 提供 145 个原例入口、AtomUI 桌面控件示例以及可复制的 AXAML 或 C#。
+Arc 是面向 AtomUI 桌面应用的设计语言，基于 AtomUI 6.3.2 和 Avalonia 12.2.0。Arc Gallery 提供 145 个原例入口、AtomUI 桌面控件示例以及可复制的 AXAML 或 C#。
 
 ## 在 .NET 10 桌面应用中使用
 
-以本仓库的 6.3.1 候选为例，将候选 NuGet 包所在目录加入项目的 NuGet 源。标准桌面应用引用 `AtomUI.Desktop.Controls.Themes.Arc`，它会带入 `AtomUI.Controls.Themes.Arc` 和 `AtomUI.DesignLanguages.Arc`。ColorPicker 和 DataGrid 各自提供可独立引用的主题包 `AtomUI.Desktop.Controls.ColorPicker.Themes.Arc` 与 `AtomUI.Desktop.Controls.DataGrid.Themes.Arc`。
+以当前源码构建的 Arc 6.3.1 候选包为例，将候选 NuGet 包所在目录加入项目的 NuGet 源。标准桌面应用引用 `AtomUI.Desktop.Controls.Themes.Arc`，它会带入 `AtomUI.Controls.Themes.Arc` 和 `AtomUI.DesignLanguages.Arc`。ColorPicker 和 DataGrid 各自提供可独立引用的主题包 `AtomUI.Desktop.Controls.ColorPicker.Themes.Arc` 与 `AtomUI.Desktop.Controls.DataGrid.Themes.Arc`。
 
 ```xml
 <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
-<PackageReference Include="AtomUI.Fonts.Inter" Version="6.3.1" />
+<PackageReference Include="AtomUI.Fonts.Inter" Version="6.3.2" />
 <PackageReference Include="AtomUI.Desktop.Controls.Themes.Arc" Version="6.3.1" />
 ```
 
@@ -23,7 +23,7 @@ using Avalonia;
 AppBuilder.Configure<App>()
           .UsePlatformDetect()
           .WithAtomUIDefaultOptions()
-          .WithAtomUIInterFont()
+          .WithFontInter()
           .UseAtomUI(builder =>
           {
               builder.UseDesktopControls();
@@ -71,3 +71,5 @@ dotnet run --project gallery/ThemeArcGallery.Desktop
 可打包工程位于 `src/`，Gallery 与桌面宿主位于 `gallery/`，契约和交互测试位于 `tests/`。`AtomUI.Controls.Arc` 承载 Arc 专有控件的跨平台基类和共用 Token 契约，`AtomUI.Desktop.Controls.Arc` 提供桌面实现及默认模板。Arc 的控件取值由 `.Themes.Arc` 工程提供。
 
 参考版本、工程分层和交付范围见对应文档。[固定 Arc 参考](https://github.com/kuratlielia/arc-library/tree/8302b52ed9dc79ae7ca699b158a98dfdf09656f7) · [总体架构](docs/architecture/overview.md) · [模块设计](docs/modules/overview.md) · [研发计划](docs/planning/arc-desktop/plan.md)
+
+控件新增、修复与验收遵循 [控件研发规范](docs/engineering/control-development.md)。

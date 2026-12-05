@@ -59,12 +59,14 @@ internal sealed class ArcSplitButtonIndicator
             owner.DetachedFromVisualTree += OnDetached;
             if (owner.IsAttachedToVisualTree())
             {
+                SyncFlyoutLightDismiss();
                 SetIndicator();
             }
         }
 
         private void OnAttached(object? sender, VisualTreeAttachmentEventArgs args)
         {
+            SyncFlyoutLightDismiss();
             if (GetIsOpen(_owner))
             {
                 AttachPopup();
@@ -86,11 +88,16 @@ internal sealed class ArcSplitButtonIndicator
             }
             else if (change.Property == SplitButton.FlyoutProperty)
             {
+                SyncFlyoutLightDismiss();
                 DetachPopup();
                 if (GetIsOpen(_owner))
                 {
                     AttachPopup();
                 }
+            }
+            else if (change.Property == SplitButton.TriggerTypeProperty)
+            {
+                SyncFlyoutLightDismiss();
             }
             else if (change.Property == IsOpenProperty)
             {
@@ -109,6 +116,18 @@ internal sealed class ArcSplitButtonIndicator
                      change.Property == Motion.IsEnabledProperty)
             {
                 UpdateAngle(false);
+            }
+        }
+
+        private void SyncFlyoutLightDismiss()
+        {
+            if (_owner.IsAttachedToVisualTree() && _owner.Flyout is { } flyout)
+            {
+                var lightDismiss = _owner.TriggerType == FlyoutTriggerType.Click;
+                if (flyout.IsLightDismissEnabled != lightDismiss)
+                {
+                    flyout.IsLightDismissEnabled = lightDismiss;
+                }
             }
         }
 

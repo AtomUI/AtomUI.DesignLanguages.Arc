@@ -7,7 +7,8 @@
 | 工程或专题 | 实现时查阅的内容 |
 | --- | --- |
 | [设计语言核心](design-language/design.md) | 语言身份、种子、调色板、全局求值和注册 |
-| [Arc 专有控件](arc-controls/design.md) | ActionButton 的共用契约、终端模板、Arc 取值和使用入口 |
+| [Arc 专有控件](arc-controls/design.md) | ActionButton 的共用契约、终端模板、Arc 取值及使用入口 |
+| [桌面通用控件文档](../controls/desktop/general/overview.md) | ButtonGroup 的架构、实现原理、Semantic Part 和 Token |
 | [共用控件主题](controls-themes/design.md) | Avatar 与 Icon 取值、抽象 Skeleton 层的复用方式 |
 | [桌面控件主题](desktop-controls-themes/design.md) | 语言级 ControlTheme、Button 部件、加载与交互契约 |
 | [ColorPicker 主题](colorpicker-themes/design.md) | 触发器、编辑面板、颜色草稿与提交、弹层形变 |

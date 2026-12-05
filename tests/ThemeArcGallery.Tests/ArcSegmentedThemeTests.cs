@@ -230,8 +230,14 @@ public sealed class ArcSegmentedThemeTests
         }
     }
 
-    [AvaloniaFact]
-    public void SemanticPartStylesMotionModeAndLanguageSwitchPreserveContracts()
+    [Fact]
+    public async Task SemanticPartStylesMotionModeAndLanguageSwitchPreserveContracts()
+    {
+        await using var session = HeadlessUnitTestSession.StartNew(typeof(FrameworkLanguageTestApp));
+        await session.Dispatch(VerifySemanticStylesAndLanguageSwitch, TestContext.Current.CancellationToken);
+    }
+
+    private static void VerifySemanticStylesAndLanguageSwitch()
     {
         var segmented = new Segmented
         {

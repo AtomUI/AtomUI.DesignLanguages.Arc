@@ -1,0 +1,146 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:atom="https://atomui.net"
+                    x:ClassModifier="internal">
+    <ControlTheme x:Key="{x:Type atom:ExpandingButtonGroupItem}" TargetType="atom:ExpandingButtonGroupItem"
+                  x:DataType="atom:ExpandingButtonGroupItem">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="{atom:ExpandingButtonGroupTokenResource Radius}" />
+        <Setter Property="MinHeight" Value="{atom:ExpandingButtonGroupTokenResource ItemHeight}" />
+        <Setter Property="IconSize" Value="{atom:ExpandingButtonGroupTokenResource ItemIconSize}" />
+        <Setter Property="IconInset" Value="{atom:ExpandingButtonGroupTokenResource IconInset}" />
+        <Setter Property="LabelGap" Value="{atom:ExpandingButtonGroupTokenResource LabelGap}" />
+        <Setter Property="EndInset" Value="{atom:ExpandingButtonGroupTokenResource EndInset}" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_WidthHost" Height="{TemplateBinding MinHeight}" ClipToBounds="True"
+                        CornerRadius="{TemplateBinding CornerRadius}" Background="{TemplateBinding Background}">
+                    <Panel>
+                        <Canvas AutomationProperties.AccessibilityView="Raw" IsHitTestVisible="False">
+                            <Grid Canvas.Left="{TemplateBinding LabelInset}" Height="{TemplateBinding MinHeight}">
+                                <Panel Name="PART_LabelReveal" VerticalAlignment="Center" Opacity="0">
+                                    <Panel.RenderTransform><TranslateTransform /></Panel.RenderTransform>
+                                    <Panel.Effect><BlurEffect Radius="0" /></Panel.Effect>
+                                    <Panel Name="PART_LabelSlot">
+                                        <ContentPresenter Name="PART_Content" Classes.semantic-content="True"
+                                                          Content="{TemplateBinding DisplayContent}"
+                                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                          LetterSpacing="{TemplateBinding LetterSpacing}">
+                                            <ContentPresenter.RenderTransform><TranslateTransform /></ContentPresenter.RenderTransform>
+                                            <ContentPresenter.Effect><BlurEffect Radius="0" /></ContentPresenter.Effect>
+                                        </ContentPresenter>
+                                        <Canvas>
+                                            <ContentPresenter Name="PART_PreviousLabel" IsVisible="False"
+                                                              LetterSpacing="{TemplateBinding LetterSpacing}">
+                                                <ContentPresenter.RenderTransform><TranslateTransform /></ContentPresenter.RenderTransform>
+                                                <ContentPresenter.Effect><BlurEffect Radius="0" /></ContentPresenter.Effect>
+                                            </ContentPresenter>
+                                        </Canvas>
+                                    </Panel>
+                                </Panel>
+                            </Grid>
+                            <Grid Canvas.Left="{TemplateBinding IconInset}" Height="{TemplateBinding MinHeight}"
+                                  Width="{TemplateBinding IconSize}">
+                                <Panel Name="PART_PressContent" Classes.semantic-icon="True"
+                                       Height="{TemplateBinding IconSize}" VerticalAlignment="Center"
+                                       RenderTransformOrigin="50%,50%">
+                                    <Panel.RenderTransform><ScaleTransform /></Panel.RenderTransform>
+                                    <ContentPresenter Name="PART_Icon" IsVisible="{TemplateBinding ShowIcon}">
+                                        <atom:IconPresenter Icon="{CompiledBinding $parent[atom:ExpandingButtonGroupItem].Icon}"
+                                                            IconBrush="{CompiledBinding $parent[atom:ExpandingButtonGroupItem].Foreground}" />
+                                    </ContentPresenter>
+                                    <Viewbox>
+                                        <!-- layout: Fixed coordinate system of the check glyph. -->
+                                        <Canvas Width="24" Height="24">
+                                            <!-- layout: Stroke and dash lengths in the check glyph's coordinate system. -->
+                                            <Path Name="PART_ConfirmationCheck" Data="M4 12.5l5 5L20 6.5"
+                                                  Stroke="{TemplateBinding Foreground}" StrokeThickness="2"
+                                                  StrokeLineCap="Round" StrokeJoin="Round"
+                                                  StrokeDashArray="14,14" StrokeDashOffset="14" Opacity="0" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Panel>
+                            </Grid>
+                        </Canvas>
+                        <Border Name="PART_FocusRing" IsVisible="False" IsHitTestVisible="False"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                BorderBrush="{atom:ExpandingButtonGroupTokenResource FocusColor}"
+                                BorderThickness="{atom:ExpandingButtonGroupTokenResource FocusVisualBorderThickness}" />
+                    </Panel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:expanded">
+            <Setter Property="Background" Value="{atom:ExpandingButtonGroupTokenResource ExpandedColor}" />
+            <Setter Property="Foreground" Value="{atom:ExpandingButtonGroupTokenResource ColorText}" />
+        </Style>
+        <Style Selector="^:expanded /template/ Panel#PART_LabelReveal">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="^:expanded[IsDanger=True]">
+            <Setter Property="Background" Value="{atom:ExpandingButtonGroupTokenResource DangerExpandedColor}" />
+            <Setter Property="Foreground" Value="{atom:ExpandingButtonGroupTokenResource ColorError}" />
+        </Style>
+        <Style Selector="^:confirmed[IsDanger=False]">
+            <Setter Property="Background" Value="{atom:ExpandingButtonGroupTokenResource ConfirmedColor}" />
+        </Style>
+        <Style Selector="^:confirmed[IsDanger=False] /template/ Path#PART_ConfirmationCheck">
+            <Setter Property="Stroke" Value="{atom:ExpandingButtonGroupTokenResource ConfirmationGlyphColor}" />
+        </Style>
+        <Style Selector="^:motion /template/ ContentPresenter#PART_Icon">
+            <Setter Property="Transitions">
+                <atom:TokenTransitions>
+                    <Transitions>
+                        <DoubleTransition Property="Opacity" atom:TokenTransitions.Duration="StateTransitionDurationFast" />
+                    </Transitions>
+                </atom:TokenTransitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:spatial /template/ Path#PART_ConfirmationCheck">
+            <Setter Property="Transitions">
+                <atom:TokenTransitions>
+                    <Transitions>
+                        <DoubleTransition Property="StrokeDashOffset" atom:TokenTransitions.Duration="MotionDurationMid" />
+                    </Transitions>
+                </atom:TokenTransitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:confirmed /template/ Path#PART_ConfirmationCheck">
+            <Setter Property="StrokeDashOffset" Value="0" />
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="^:confirmed /template/ ContentPresenter#PART_Icon">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="^:busy">
+            <Setter Property="Cursor" Value="Wait" />
+        </Style>
+        <Style Selector="^:busy /template/ ContentPresenter#PART_Icon">
+            <Setter Property="Opacity" Value="{atom:ExpandingButtonGroupTokenResource BusyOpacity}" />
+        </Style>
+        <Style Selector="^:busy:spatial /template/ ContentPresenter#PART_Icon">
+            <Style.Animations>
+                <Animation Duration="0:0:1.1" IterationCount="Infinite">
+                    <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+                    <KeyFrame Cue="50%"><Setter Property="Opacity" Value="{atom:ExpandingButtonGroupTokenResource BusyPulseOpacity}" /></KeyFrame>
+                    <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="^:disabled, ^:action-disabled">
+            <Setter Property="Opacity" Value="{atom:ExpandingButtonGroupTokenResource DisabledOpacity}" />
+            <Setter Property="Foreground" Value="{atom:ExpandingButtonGroupTokenResource ColorTextTertiary}" />
+            <Setter Property="Cursor" Value="No" />
+        </Style>
+        <Style Selector="^:action-disabled:expanded">
+            <Setter Property="Background" Value="{atom:ExpandingButtonGroupTokenResource ExpandedColor}" />
+            <Setter Property="Foreground" Value="{atom:ExpandingButtonGroupTokenResource ColorTextSecondary}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

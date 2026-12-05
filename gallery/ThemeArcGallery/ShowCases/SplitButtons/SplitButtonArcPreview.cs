@@ -4,6 +4,7 @@ using AtomUI.Controls;
 using AtomUI.DesignLanguages.Arc;
 using AtomUI.Icons.AntDesign;
 using AtomUI.Theme.Resources;
+using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
@@ -344,7 +345,7 @@ internal sealed class SplitButtonArcPreview
         double from, double to, TimeSpan duration, Easing easing, TimeSpan delay = default)
     {
         target.Transitions = null;
-        if (duration > TimeSpan.Zero && from != to)
+        if (duration > TimeSpan.Zero && !MathUtils.AreClose(from, to))
         {
             target.SetValue(property, from);
             target.Transitions = [new DoubleTransition { Property = property, Duration = duration, Delay = delay, Easing = easing }];

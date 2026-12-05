@@ -11,7 +11,7 @@ namespace AtomUI.Controls.Themes.Arc;
 /// <summary>
 /// Creates the vector icons used by Arc examples and allows standard AtomUI icon presenters to color them.
 /// </summary>
-public static class ArcIcons
+public static partial class ArcIcons
 {
     /// <summary>Creates the Lucide plus for add actions.</summary>
     public static PathIcon Add() => Create("M5 12h14 M12 5v14", 2);

@@ -7,7 +7,6 @@ using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Headless;
-using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -21,10 +20,16 @@ namespace ThemeArcGallery.Tests;
 
 public sealed class ArcIconTests(ITestOutputHelper output)
 {
-    [AvaloniaTheory]
+    [Theory]
     [InlineData(ThemeAppearance.Light)]
     [InlineData(ThemeAppearance.Dark)]
-    public void ActionGlyphsRenderThroughStandardIconButtons(ThemeAppearance appearance)
+    public async Task ActionGlyphsRenderThroughStandardIconButtons(ThemeAppearance appearance)
+    {
+        await using var session = HeadlessUnitTestSession.StartNew(typeof(FrameworkLanguageTestApp));
+        await session.Dispatch(() => VerifyActionGlyphs(appearance), TestContext.Current.CancellationToken);
+    }
+
+    private void VerifyActionGlyphs(ThemeAppearance appearance)
     {
         var toolbar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
         var entries = new (string Name, Func<PathIcon> Create)[]

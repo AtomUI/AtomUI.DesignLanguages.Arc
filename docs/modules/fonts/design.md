@@ -2,7 +2,7 @@
 
 **现有依赖**　[Gallery 工程](../../../gallery/ThemeArcGallery/ThemeArcGallery.csproj)　·　[子模块索引](../overview.md)
 
-Arc 的 Foundation 将正文指定为 Inter Variable、展示文字指定为 Geist Variable；代码示例使用平台等宽栈。当前解决方案已引用 `AtomUI.Fonts.Inter` 6.3.1，尚未引入 Geist 字体二进制。字体选择属于语言语义，安装字体、注册集合和决定分发资产属于宿主或独立字体包。[Foundation](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/foundation.css) · [Arc 代码排版](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/components/code-block/code-block.module.css)
+Arc 的 Foundation 将正文指定为 Inter Variable、展示文字指定为 Geist Variable，代码示例使用平台等宽栈。当前解决方案已引用 `AtomUI.Fonts.Inter` 6.3.2，尚未引入 Geist 字体二进制。字体选择属于语言语义，安装字体、注册集合和决定分发资产属于宿主或独立字体包。[Foundation](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/foundation.css) · [Arc 代码排版](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/components/code-block/code-block.module.css)
 
 | 角色 | 首版消费策略 | 还原边界 |
 | --- | --- | --- |
@@ -11,11 +11,11 @@ Arc 的 Foundation 将正文指定为 Inter Variable、展示文字指定为 Gei
 | 示例代码、JSON | 使用系统等宽字体，如 macOS 的 Menlo、Windows 的 Consolas、Linux 的 Liberation Mono，再走 monospace 回退。 | 数字等宽需求优先启用数字字形特性，代码字体选择不改变普通按钮文字度量。 |
 | 简体中文及混排 | 在拉丁字体后配置可用系统 CJK 字体，如 PingFang SC、Microsoft YaHei UI、Noto Sans CJK SC，并保留系统最终回退。 | 中英文字形来自不同字面的情况要实测基线、行高、截断和可读性。 |
 
-[Inter 字体清单与摘要](https://github.com/AtomUI/AtomUI.DesignLanguages.Int/blob/e98a7d060b4a40d0a175cf284d3416f3b4be0b19/src/AtomUI.Fonts.Inter/font-manifest.json) · [Geist 官方资产与许可](https://github.com/vercel/geist-font)
+[Inter 字体清单与摘要](https://github.com/AtomUI/AtomUI.Fonts/blob/c1266a959bd5f4865fba3029ed444b85f8ecad46/src/AtomUI.Fonts.Inter/font-manifest.json) · [Geist 官方资产与许可](https://github.com/vercel/geist-font)
 
 ### 注册与回退
 
-桌面宿主可用 `WithAtomUIInterFont()` 在 Avalonia 配置阶段登记集合，也可在 AtomUI 配置中使用 `UseAtomUIInterFont()`。注册器以实际 FontManager 及集合 URI 去重。语言核心通过 `ArcTypography.Body`、`Display` 和 `Code` 提供字体栈，实际字面由当前宿主解析。普通应用自行配置 FontFamily 时保留该覆盖。[Inter 注册器](https://github.com/AtomUI/AtomUI.DesignLanguages.Int/blob/e98a7d060b4a40d0a175cf284d3416f3b4be0b19/src/AtomUI.Fonts.Inter/InterFontRegistration.cs) · [桌面启动](../gallery-desktop/design.md) · [F03 验收](../../planning/arc-desktop/tasks.md#f03accept--字体角色与回退)
+桌面宿主在 `AppBuilder` 上调用 `WithFontInter()`，并将其放在 `UseAtomUI()` 之前。语言核心通过 `ArcTypography.Body`、`Display` 和 `Code` 提供字体栈，实际字面由当前宿主解析。普通应用自行配置 FontFamily 时保留该覆盖。[Inter 6.3.2 包说明](https://www.nuget.org/packages/AtomUI.Fonts.Inter/6.3.2) · [桌面启动](../gallery-desktop/design.md) · [F03 验收](../../planning/arc-desktop/tasks.md#f03accept--字体角色与回退)
 
 正文参考行高 1.4、字距 −0.01 em；展示参考行高 1.1、字距 −0.03 em。换算 DIP 时以该段有效字号为基准，正文 14 DIP 对应字距 −0.14 DIP。只对上游实际使用相应角色的文字生效。标签自然宽度取实际字形测量；字体切换、DPI 变化或回退字面可用后，直接重新布局。[Button 宽度处理](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/components/button/button.tsx)
 

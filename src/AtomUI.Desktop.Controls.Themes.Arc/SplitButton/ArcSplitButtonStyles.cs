@@ -25,6 +25,9 @@ public static class ArcSplitButtonStyles
 
 internal static class ArcSplitButtonGeometry
 {
+    public static FuncValueConverter<Thickness, Thickness> SeparatorOverlap { get; } = new(border =>
+        new Thickness(-border.Left, 0, -border.Left, 0));
+
     public static FuncValueConverter<Thickness, Thickness> SeparatorInset { get; } = new(border =>
         new Thickness(0, border.Top, 0, border.Bottom));
 }

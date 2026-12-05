@@ -11,7 +11,7 @@
 | 首批页 | 保留的原始意图 | 桌面交互 |
 | --- | --- | --- |
 | Button | 样式、图标与尺寸、反馈与状态、保存后换词 | 编辑文档标题，键盘保存并重新编辑；复制链接走剪贴板；附件示例从文件选择器取得选择结果，之后以本地模拟任务显示忙碌／失败／完成。取消文件选择回到之前的稳定状态。 |
-| Button group | 文档操作与缩放工具；组内游走的高亮；命令后的确认文字 | 在一条工具栏中执行复制或切换缩放值；方向键、Tab、鼠标均操作真实按钮；缩窄窗口观察标签收起与锚点菜单。 |
+| Button group | 整行 `ShowCaseItem` 内的三组居中操作。文档行提供 Share、Duplicate、Archive 和更多操作，缩放行显示可滚动更新的百分比，编辑行使用实色 Save、Preview。 | 验证确认换词、缩放、编辑模式、窄宽折叠、方向键和菜单焦点返回。源码从标准卡片入口打开。 |
 
 [Arc Button 页](https://uiarc.dev/components/button) · [Arc Button group 页](https://uiarc.dev/components/button-group)
 

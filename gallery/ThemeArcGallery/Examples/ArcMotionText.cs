@@ -24,14 +24,45 @@ public enum ArcMotionTextEffect
 /// <summary>Texts shaped by Avalonia with a shared viewport-aware motion lifecycle.</summary>
 public sealed class ArcMotionText : TemplatedControl
 {
+    #region 公共属性定义
+
+    public static readonly StyledProperty<IBrush?> HighlightBrushProperty =
+        AvaloniaProperty.Register<ArcMotionText, IBrush?>(nameof(HighlightBrush));
+
+    /// <summary>Motion to play for the current text.</summary>
+    public ArcMotionTextEffect MotionEffect { get; init; }
+
+    /// <summary>Reveals the target after its first visible entry on each attachment.</summary>
+    public bool RevealOnEntry { get; init; }
+
+    /// <summary>Current target text, including while previous pixels are still leaving.</summary>
+    public string DisplayText { get; private set; } = string.Empty;
+
+    /// <summary>Alternate paint used by the centre of the shimmer band.</summary>
+    public IBrush? HighlightBrush
+    {
+        get => GetValue(HighlightBrushProperty);
+        set => SetValue(HighlightBrushProperty, value);
+    }
+
+    /// <summary>Whether the visual is currently advancing its effect.</summary>
+    public bool IsPlaying => _timer.IsEnabled;
+
+    #endregion
+
+    internal int RevealStarts { get; private set; }
+
+    internal int FrameCount { get; private set; }
+
+    internal int Segments => _segments.Length;
+
+    internal int Lines => _layout?.TextLines.Count ?? 0;
+
     private const double VerticalInset = 5;
     private static readonly TimeSpan s_segmentDuration = ArcMotionPresets.Standard;
     private static readonly TimeSpan s_morphDuration = ArcMotionPresets.MorphVisualDuration;
     private static readonly Avalonia.Animation.Easings.Easing s_enter = ArcMotionPresets.CreateEnterEasing();
     private static readonly Avalonia.Animation.Easings.Easing s_morph = ArcMotionPresets.CreateStandardEasing();
-
-    public static readonly StyledProperty<IBrush?> HighlightBrushProperty =
-        AvaloniaProperty.Register<ArcMotionText, IBrush?>(nameof(HighlightBrush));
 
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
     private readonly LinearGradientBrush _gradient = new();
@@ -77,33 +108,6 @@ public sealed class ArcMotionText : TemplatedControl
             }
         });
     }
-
-    /// <summary>Motion to play for the current text.</summary>
-    public ArcMotionTextEffect MotionEffect { get; init; }
-
-    /// <summary>Reveals the target after its first visible entry on each attachment.</summary>
-    public bool RevealOnEntry { get; init; }
-
-    /// <summary>Current target text, including while previous pixels are still leaving.</summary>
-    public string DisplayText { get; private set; } = string.Empty;
-
-    /// <summary>Alternate paint used by the centre of the shimmer band.</summary>
-    public IBrush? HighlightBrush
-    {
-        get => GetValue(HighlightBrushProperty);
-        set => SetValue(HighlightBrushProperty, value);
-    }
-
-    /// <summary>Whether the visual is currently advancing its effect.</summary>
-    public bool IsPlaying => _timer.IsEnabled;
-
-    internal int RevealStarts { get; private set; }
-
-    internal int FrameCount { get; private set; }
-
-    internal int Segments => _segments.Length;
-
-    internal int Lines => _layout?.TextLines.Count ?? 0;
 
     /// <summary>Commits the supplied text and updates the effect for a live surface.</summary>
     public void Show(string text)

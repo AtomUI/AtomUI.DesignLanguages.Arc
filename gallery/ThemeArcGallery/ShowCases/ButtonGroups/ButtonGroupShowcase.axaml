@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:atom="https://atomui.net"
+             xmlns:gallery="https://atomui.net/toolkits/gallery-base"
+             x:Class="ThemeArcGallery.ShowCases.ButtonGroups.ButtonGroupShowcase"
+             x:ClassModifier="internal">
+    <gallery:GalleryShowCaseHost>
+        <gallery:GalleryShowCaseHost.Header>
+            <gallery:GalleryShowCaseHeader x:Name="ShowcaseHeader"
+                                           Namespace="AtomUI.Desktop.Controls.Arc"
+                                           Package="AtomUI.Desktop.Controls.Arc"
+                                           BaseClass="AbstractButtonGroup"
+                                           Status="Arc UI" StatusTagColor="geekblue" />
+        </gallery:GalleryShowCaseHost.Header>
+        <atom:ThemeConfigProvider x:Name="CardTheme">
+            <gallery:ShowCasePanel x:Name="Examples" IsScrollEnabled="False">
+                <gallery:ShowCaseItem x:Name="ReferenceExample" Title="Button group"
+                                      SourceKey="reference" IsOccupyEntireRow="True">
+                    <Grid x:Name="ButtonGroupPreview" MinHeight="400">
+                        <StackPanel x:Name="Actions" Spacing="20" VerticalAlignment="Center" />
+                    </Grid>
+                </gallery:ShowCaseItem>
+            </gallery:ShowCasePanel>
+        </atom:ThemeConfigProvider>
+    </gallery:GalleryShowCaseHost>
+</UserControl>

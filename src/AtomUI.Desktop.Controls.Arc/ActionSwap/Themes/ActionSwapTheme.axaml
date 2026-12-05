@@ -1,0 +1,188 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:atom="https://atomui.net"
+                    x:ClassModifier="internal">
+    <ControlTheme x:Key="{x:Type atom:ActionSwap}" TargetType="atom:ActionSwap">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="MinHeight" Value="{atom:ActionSwapTokenResource HeightMD}" />
+        <Setter Property="Padding" Value="{atom:ActionSwapTokenResource PillPaddingMD}" />
+        <Setter Property="BorderThickness" Value="{atom:ActionSwapTokenResource FrameThickness}" />
+        <Setter Property="CornerRadius" Value="{atom:ActionSwapTokenResource PillRadius}" />
+        <Setter Property="Background" Value="{atom:ActionSwapTokenResource ColorBgSolid}" />
+        <Setter Property="BorderBrush" Value="{atom:ActionSwapTokenResource ColorBgSolid}" />
+        <Setter Property="Foreground" Value="{atom:ActionSwapTokenResource ColorTextLightSolid}" />
+        <Setter Property="EffectiveGlyphBrush" Value="{atom:ActionSwapTokenResource ColorTextLightSolid}" />
+        <Setter Property="FontSize" Value="{atom:ActionSwapTokenResource LabelSize}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="IsMotionEnabled" Value="{atom:ActionSwapTokenResource EnableMotion}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel Background="Transparent">
+                    <Border Name="PART_Surface"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" ClipToBounds="True">
+                        <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
+                        <Grid>
+                            <StackPanel Name="PART_ContentRow" Orientation="Horizontal"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        Spacing="{atom:ActionSwapTokenResource GlyphGap}"
+                                        IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                                <Grid Name="PART_Glyph" Classes.semantic-glyph="True" IsVisible="False"
+                                      Width="{atom:ActionSwapTokenResource GlyphSize}"
+                                      Height="{atom:ActionSwapTokenResource GlyphSize}" VerticalAlignment="Center"
+                                      AutomationProperties.AccessibilityView="Raw">
+                                    <Border Name="PART_PreviousLayer" IsVisible="False">
+                                        <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
+                                        <atom:IconPresenter Name="PART_PreviousIcon"
+                                                            Width="{atom:ActionSwapTokenResource GlyphSize}"
+                                                            Height="{atom:ActionSwapTokenResource GlyphSize}" />
+                                    </Border>
+                                    <Border Name="PART_CurrentLayer" IsVisible="False">
+                                        <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
+                                        <atom:IconPresenter Name="PART_CurrentIcon" IconBrush="{TemplateBinding EffectiveGlyphBrush}"
+                                                            Width="{atom:ActionSwapTokenResource GlyphSize}"
+                                                            Height="{atom:ActionSwapTokenResource GlyphSize}" />
+                                    </Border>
+                                    <Border Name="PART_FailedLayer" IsVisible="False">
+                                        <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
+                                        <Viewbox>
+                                            <!-- layout: Lucide circle-alert coordinate system. -->
+                                            <Canvas Width="24" Height="24">
+                                                <!-- layout: Stroke width in glyph coordinates. -->
+                                                <Path Data="M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0Z M12 8v4 M12 16h.01"
+                                                      Stroke="{TemplateBinding EffectiveGlyphBrush}" StrokeThickness="1.75"
+                                                      StrokeLineCap="Round" StrokeJoin="Round" />
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Border>
+                                    <Border Name="PART_SpinnerLayer" IsVisible="False">
+                                        <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
+                                        <Grid Width="{atom:ActionSwapTokenResource SpinnerSize}"
+                                              Height="{atom:ActionSwapTokenResource SpinnerSize}">
+                                            <Ellipse Stroke="{TemplateBinding EffectiveGlyphBrush}"
+                                                     StrokeThickness="{atom:ActionSwapTokenResource SpinnerStroke}"
+                                                     Opacity="{atom:ActionSwapTokenResource SpinnerTrackOpacity}" />
+                                            <Arc Name="PART_SpinnerArc" SweepAngle="96"
+                                                 Stroke="{TemplateBinding EffectiveGlyphBrush}"
+                                                 StrokeThickness="{atom:ActionSwapTokenResource SpinnerStroke}">
+                                                <Arc.RenderTransform><RotateTransform /></Arc.RenderTransform>
+                                            </Arc>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+                                <Grid Name="PART_LabelSlot" IsVisible="False" VerticalAlignment="Center">
+                                    <Canvas Name="PART_PreviousLetters" />
+                                    <StackPanel Name="PART_Letters" Orientation="Horizontal" />
+                                </Grid>
+                            </StackPanel>
+                            <Border Name="PART_FocusRing" IsVisible="False" IsHitTestVisible="False"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    BorderBrush="{atom:ActionSwapTokenResource ColorFocusBorder}"
+                                    BorderThickness="{atom:ActionSwapTokenResource FocusVisualBorderThickness}" />
+                        </Grid>
+                    </Border>
+                    <Canvas IsHitTestVisible="False">
+                        <TextBlock Name="PART_Announcement" Opacity="0" AutomationProperties.LiveSetting="Polite" />
+                    </Canvas>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^[SizeType=Small]">
+            <Setter Property="MinHeight" Value="{atom:ActionSwapTokenResource HeightSM}" />
+            <Setter Property="Padding" Value="{atom:ActionSwapTokenResource PillPaddingSM}" />
+        </Style>
+        <Style Selector="^[SizeType=Large]">
+            <Setter Property="MinHeight" Value="{atom:ActionSwapTokenResource HeightLG}" />
+            <Setter Property="Padding" Value="{atom:ActionSwapTokenResource PillPaddingLG}" />
+        </Style>
+        <Style Selector="^[EffectiveTone=Neutral]:mouse-over:not(:disabled):not(:action-pending)">
+            <Setter Property="Background" Value="{atom:ActionSwapTokenResource NeutralHover}" />
+            <Setter Property="BorderBrush" Value="{atom:ActionSwapTokenResource NeutralHover}" />
+        </Style>
+        <Style Selector="^[EffectiveTone=Accent]">
+            <Setter Property="Background" Value="{atom:ActionSwapTokenResource ColorPrimary}" />
+            <Setter Property="BorderBrush" Value="{atom:ActionSwapTokenResource ColorPrimary}" />
+            <Setter Property="Foreground" Value="{atom:ActionSwapTokenResource AccentForeground}" />
+            <Setter Property="EffectiveGlyphBrush" Value="{atom:ActionSwapTokenResource AccentForeground}" />
+        </Style>
+        <Style Selector="^[EffectiveTone=Accent]:mouse-over:not(:disabled):not(:action-pending)">
+            <Setter Property="Background" Value="{atom:ActionSwapTokenResource ColorPrimaryHover}" />
+            <Setter Property="BorderBrush" Value="{atom:ActionSwapTokenResource ColorPrimaryHover}" />
+        </Style>
+        <Style Selector="^[EffectiveTone=Quiet]">
+            <Setter Property="Background" Value="{atom:ActionSwapTokenResource ColorBgContainer}" />
+            <Setter Property="BorderBrush" Value="{atom:ActionSwapTokenResource ColorBorder}" />
+            <Setter Property="Foreground" Value="{atom:ActionSwapTokenResource ColorText}" />
+            <Setter Property="EffectiveGlyphBrush" Value="{atom:ActionSwapTokenResource ColorText}" />
+        </Style>
+        <Style Selector="^[EffectiveTone=Quiet]:mouse-over:not(:disabled):not(:action-pending)">
+            <Setter Property="Background" Value="{atom:ActionSwapTokenResource QuietHover}" />
+            <Setter Property="BorderBrush" Value="{atom:ActionSwapTokenResource QuietHoverBorder}" />
+        </Style>
+        <Style Selector="^[EffectiveTone=Success]">
+            <Setter Property="Background" Value="{atom:ActionSwapTokenResource SuccessBackground}" />
+            <Setter Property="BorderBrush" Value="{atom:ActionSwapTokenResource SuccessBorder}" />
+            <Setter Property="Foreground" Value="{atom:ActionSwapTokenResource ColorText}" />
+            <Setter Property="EffectiveGlyphBrush" Value="{atom:ActionSwapTokenResource ColorSuccess}" />
+        </Style>
+        <Style Selector="^[EffectiveTone=Success]:mouse-over:not(:disabled)">
+            <Setter Property="BorderBrush" Value="{atom:ActionSwapTokenResource SuccessHoverBorder}" />
+        </Style>
+        <Style Selector="^[EffectiveTone=Warning]">
+            <Setter Property="Background" Value="{atom:ActionSwapTokenResource WarningBackground}" />
+            <Setter Property="BorderBrush" Value="{atom:ActionSwapTokenResource WarningBorder}" />
+            <Setter Property="Foreground" Value="{atom:ActionSwapTokenResource ColorText}" />
+            <Setter Property="EffectiveGlyphBrush" Value="{atom:ActionSwapTokenResource ColorWarning}" />
+        </Style>
+        <Style Selector="^[EffectiveTone=Warning]:mouse-over:not(:disabled)">
+            <Setter Property="BorderBrush" Value="{atom:ActionSwapTokenResource WarningHoverBorder}" />
+        </Style>
+        <Style Selector="^[EffectiveTone=Danger]">
+            <Setter Property="Background" Value="{atom:ActionSwapTokenResource DangerBackground}" />
+            <Setter Property="BorderBrush" Value="{atom:ActionSwapTokenResource DangerBorder}" />
+            <Setter Property="Foreground" Value="{atom:ActionSwapTokenResource ColorText}" />
+            <Setter Property="EffectiveGlyphBrush" Value="{atom:ActionSwapTokenResource ColorError}" />
+        </Style>
+        <Style Selector="^[EffectiveTone=Danger]:mouse-over:not(:disabled)">
+            <Setter Property="BorderBrush" Value="{atom:ActionSwapTokenResource DangerHoverBorder}" />
+        </Style>
+        <Style Selector="^:spatial">
+            <Setter Property="Transitions">
+                <atom:TokenTransitions>
+                    <Transitions>
+                        <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="MotionDurationMid" />
+                        <atom:SolidColorBrushTransition Property="BorderBrush" atom:TokenTransitions.Duration="MotionDurationMid" />
+                        <atom:SolidColorBrushTransition Property="Foreground" atom:TokenTransitions.Duration="MotionDurationMid" />
+                    </Transitions>
+                </atom:TokenTransitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:has-glyph /template/ Grid#PART_Glyph">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:has-label /template/ Grid#PART_LabelSlot">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:action-pending">
+            <Setter Property="Cursor" Value="Wait" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Cursor" Value="Arrow" />
+            <Setter Property="Opacity" Value="{atom:ActionSwapTokenResource DisabledOpacity}" />
+        </Style>
+        <Style Selector="^:empty">
+            <Setter Property="MinHeight" Value="0" />
+        </Style>
+        <Style Selector="^:empty /template/ Border#PART_Surface">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

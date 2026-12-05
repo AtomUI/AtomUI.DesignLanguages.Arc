@@ -17,7 +17,7 @@
 
 ## Button 资产与视觉树
 
-建议用 `Buttons/Themes/ArcButtonResources.axaml` 声明 `AtomUI.Theme.Arc.AtomUI.Desktop.Controls.Button`，用相邻模板资源承载 Arc 视觉树。工程接入主题资产生成和包身份；装载时按当前作用域与 StyleKey 选择主题。参照 Shadcn 通过 `BasedOn` 复用 `AtomUI.Button.Appearance`。逐一核对引用的共享选择器、部件名和继承的加载透明度。表单 Submit／Reset 要共用时各自导出对应终端键，并使用该终端控件的有效资源。[Shadcn 主题](https://github.com/AtomUI/AtomUI/blob/f1fe32ec47696bb966a63cd9da18056e0a4ed318/src/DesignLanguages/Shadcn/AtomUI.Desktop.Controls.Themes.Shadcn/Buttons/Themes/ShadcnButtonResources.axaml) · [共享外观](https://github.com/AtomUI/AtomUI/blob/f1fe32ec47696bb966a63cd9da18056e0a4ed318/src/AtomUI.Desktop.Controls/Buttons/Themes/ButtonAppearanceResources.axaml)
+使用 `Buttons/Themes/ButtonTheme.axaml` 声明 `x:Key="{x:Type atom:Button}"`（程序集声明 `[assembly: DesignLanguageThemePackage(typeof(ArcLanguage))]`），承载 Arc 视觉树。工程接入主题资产生成和包身份；装载时按当前作用域与 StyleKey 选择主题。参照 Shadcn 通过 `BasedOn` 复用 `AtomUI.Button.Appearance`。逐一核对引用的共享选择器、部件名和继承的加载透明度。表单 Submit／Reset 要共用时各自导出对应终端键，并使用该终端控件的有效资源。[Shadcn 主题](https://github.com/AtomUI/AtomUI/blob/f1fe32ec47696bb966a63cd9da18056e0a4ed318/src/DesignLanguages/Shadcn/AtomUI.Desktop.Controls.Themes.Shadcn/Buttons/Themes/ShadcnButtonResources.axaml) · [共享外观](https://github.com/AtomUI/AtomUI/blob/f1fe32ec47696bb966a63cd9da18056e0a4ed318/src/AtomUI.Desktop.Controls/Buttons/Themes/ButtonAppearanceResources.axaml)
 
 | 模板目标 | 布局与语义 |
 | --- | --- |
@@ -30,7 +30,7 @@
 
 ## Button group、SplitButton 与浮层
 
-普通命令组以 `CompactSpace` 和独立按钮评估接合布局。共享高亮仅由显式作为命令组使用的容器负责，并读取实际排列后的活动项矩形。普通输入组合、持久选中的 `Segmented` 各自保留现有交互语义。SplitButton 的主操作区与菜单箭头分开处理；可定位浮层的箭头保留颜色反馈和稳定锚点。菜单的打开、关闭、Esc 和焦点返回仍由现有控件负责。[按钮组参考](https://github.com/kuratlielia/arc-library/blob/8302b52ed9dc79ae7ca699b158a98dfdf09656f7/registry/components/button-group/button-group.tsx) · [AtomUI SplitButton](https://github.com/AtomUI/AtomUI/blob/f1fe32ec47696bb966a63cd9da18056e0a4ed318/src/AtomUI.Desktop.Controls/SplitButton/SplitButton.cs)
+接合命令组使用桌面 `ButtonGroup`，由控件持有实际排列矩形、共享高亮与更多操作会话。SplitButton 的主操作区与菜单箭头各自负责输入反馈，箭头提供稳定的浮层锚点。菜单开闭和焦点调度沿用 AtomUI 弹层入口。[ButtonGroup 实现原理](../../controls/desktop/general/button-group/implementation.md) · [AtomUI SplitButton](https://github.com/AtomUI/AtomUI/blob/v6.3.2/src/AtomUI.Desktop.Controls/SplitButton/SplitButton.cs)
 
 Arc 的 SplitButton 模板保留 AtomUI 的主、次按钮部件及语义标记。主样式（中性实心）与默认描边次样式统一使用 12/14/16 DIP 分档控制圆角矩形；实心接缝以静止底色承托恒定不透明的 Oklab 18% 对比色细线（悬停/按下不发亮），细线两端按外框描边内收。按下主动作区时整枚 SplitButton 按总宽度整体缩放，接缝与上下边缘保持齐平；默认 AntDesign 下拉箭头随菜单状态旋转，按下次按钮仅呈现颜色反馈并保持弹层锚点稳定。下拉弹层统一使用 20 DIP 外圆角、1 DIP 单描边、5 DIP 内边距、192 DIP 最小宽与同心 14 DIP 菜单项圆角（`11 DIP` 左右内边距、`10 DIP` 图标间距）。
 

@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:atom="https://atomui.net"
+             xmlns:gallery="https://atomui.net/toolkits/gallery-base"
+             x:Class="ThemeArcGallery.ShowCases.Catalog.CatalogShowcase"
+             x:ClassModifier="internal">
+    <gallery:GalleryShowCaseHost>
+        <gallery:GalleryShowCaseHost.Header>
+            <gallery:GalleryShowCaseHeader x:Name="ShowcaseHeader" Status="Arc UI" StatusTagColor="geekblue" />
+        </gallery:GalleryShowCaseHost.Header>
+        <atom:ThemeConfigProvider x:Name="CardTheme">
+            <gallery:ShowCasePanel x:Name="Examples" IsScrollEnabled="False">
+                <gallery:ShowCaseItem x:Name="Example" IsOccupyEntireRow="True" />
+            </gallery:ShowCasePanel>
+        </atom:ThemeConfigProvider>
+    </gallery:GalleryShowCaseHost>
+</UserControl>

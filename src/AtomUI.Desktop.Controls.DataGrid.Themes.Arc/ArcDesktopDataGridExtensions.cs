@@ -2,6 +2,8 @@ using AtomUI.DesignLanguages.Arc;
 using AtomUI.Generated.AtomUIDesktopControlsDataGridThemesArc;
 using AtomUI.Theme.Languages;
 
+[assembly: DesignLanguageThemePackage(typeof(ArcLanguage))]
+
 namespace AtomUI.Desktop.Controls.Themes.Arc;
 
 /// <summary>Registers Arc rules for the optional desktop DataGrid.</summary>

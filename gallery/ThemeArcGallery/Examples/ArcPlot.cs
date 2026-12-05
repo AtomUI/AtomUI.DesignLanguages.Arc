@@ -40,6 +40,8 @@ public sealed record ArcPlotLayout(IReadOnlyList<ArcPlotMark> Marks, IReadOnlyLi
 /// <summary>Draws a plot and probes its rendered geometry with pointer and keyboard input.</summary>
 public sealed class ArcPlot : TemplatedControl
 {
+    #region 公共属性定义
+
     public static readonly StyledProperty<IBrush> PrimaryBrushProperty =
         AvaloniaProperty.Register<ArcPlot, IBrush>(nameof(PrimaryBrush), Brushes.RoyalBlue);
 
@@ -54,23 +56,6 @@ public sealed class ArcPlot : TemplatedControl
 
     public static readonly StyledProperty<IBrush> MutedBrushProperty =
         AvaloniaProperty.Register<ArcPlot, IBrush>(nameof(MutedBrush), Brushes.LightGray);
-
-    private Func<Size, ArcPlotLayout>? _layoutSource;
-    private Size _layoutSize;
-    private int _activeIndex = -1;
-
-    static ArcPlot()
-    {
-        AffectsRender<ArcPlot>(PrimaryBrushProperty, AlternateBrushProperty, PositiveBrushProperty,
-            WarningBrushProperty, MutedBrushProperty, BackgroundProperty, ForegroundProperty, BorderBrushProperty,
-            FontFamilyProperty);
-    }
-
-    public ArcPlot()
-    {
-        Focusable = true;
-        ClipToBounds = true;
-    }
 
     public IBrush PrimaryBrush
     {
@@ -115,11 +100,34 @@ public sealed class ArcPlot : TemplatedControl
     public ArcPlotTarget? ActiveTarget => _activeIndex >= 0 && _activeIndex < Layout.Targets.Count
         ? Layout.Targets[_activeIndex] : null;
 
+    #endregion
+
+    #region 公共事件定义
+
     /// <summary>Occurs after the probe's identity or displayed detail changes.</summary>
     public event EventHandler? ProbeChanged;
 
     /// <summary>Occurs when the current target is clicked or confirmed with the keyboard.</summary>
     public event EventHandler? TargetActivated;
+
+    #endregion
+
+    private Func<Size, ArcPlotLayout>? _layoutSource;
+    private Size _layoutSize;
+    private int _activeIndex = -1;
+
+    static ArcPlot()
+    {
+        AffectsRender<ArcPlot>(PrimaryBrushProperty, AlternateBrushProperty, PositiveBrushProperty,
+            WarningBrushProperty, MutedBrushProperty, BackgroundProperty, ForegroundProperty, BorderBrushProperty,
+            FontFamilyProperty);
+    }
+
+    public ArcPlot()
+    {
+        Focusable = true;
+        ClipToBounds = true;
+    }
 
     /// <summary>Sets the data projection to use at the actual arranged size.</summary>
     public void Show(Func<Size, ArcPlotLayout> buildLayout)

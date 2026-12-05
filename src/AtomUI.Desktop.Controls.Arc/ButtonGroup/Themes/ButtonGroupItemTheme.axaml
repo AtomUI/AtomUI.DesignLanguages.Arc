@@ -1,0 +1,65 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:atom="https://atomui.net"
+                    x:ClassModifier="internal">
+    <ControlTheme x:Key="{x:Type atom:ButtonGroupItem}" TargetType="atom:ButtonGroupItem"
+                  x:DataType="atom:ButtonGroupItem">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel Background="{TemplateBinding Background}">
+                    <Border Padding="{TemplateBinding ContentPadding}">
+                        <Panel Name="PART_LabelSlot" ClipToBounds="True"
+                               HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <StackPanel Name="PART_PressContent" Orientation="Horizontal"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        Spacing="{atom:ButtonGroupItemTokenResource SpacingXS}" RenderTransformOrigin="50%,50%">
+                                <StackPanel.RenderTransform>
+                                    <ScaleTransform />
+                                </StackPanel.RenderTransform>
+                                <ContentPresenter Name="PART_Icon" Classes.semantic-icon="True"
+                                                  Width="{atom:ButtonGroupItemTokenResource IconSize}"
+                                                  Height="{atom:ButtonGroupItemTokenResource IconSize}"
+                                                  VerticalAlignment="Center"
+                                                  IsVisible="{TemplateBinding ShowIcon}"
+                                                  IsHitTestVisible="False"
+                                                  AutomationProperties.AccessibilityView="Raw">
+                                    <atom:IconPresenter Icon="{CompiledBinding $parent[atom:ButtonGroupItem].Icon}"
+                                                        IconBrush="{CompiledBinding $parent[atom:ButtonGroupItem].Foreground}" />
+                                </ContentPresenter>
+                                <ContentPresenter Name="PART_Content" Classes.semantic-content="True"
+                                                  Content="{TemplateBinding DisplayContent}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  IsVisible="{TemplateBinding ShowContent}"
+                                                  HorizontalContentAlignment="Center"
+                                                  VerticalContentAlignment="Center" />
+                            </StackPanel>
+                            <Canvas IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                                <ContentPresenter Name="PART_PreviousLabel"
+                                                  IsVisible="False" IsHitTestVisible="False"
+                                                  AutomationProperties.AccessibilityView="Raw" />
+                            </Canvas>
+                        </Panel>
+                    </Border>
+                    <!-- layout -->
+                    <Border Name="PART_FocusRing" IsVisible="False" Margin="2" CornerRadius="5"
+                            BorderBrush="{TemplateBinding Foreground}" BorderThickness="1"
+                            IsHitTestVisible="False" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:icon-only">
+            <Setter Property="ToolTip.Tip" Value="{CompiledBinding Label, RelativeSource={RelativeSource Self}}" />
+        </Style>
+        <Style Selector="^:disabled, ^:action-disabled">
+            <Setter Property="Opacity" Value="{CompiledBinding DisabledOpacity, RelativeSource={RelativeSource Self}}" />
+            <Setter Property="Cursor" Value="No" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>
