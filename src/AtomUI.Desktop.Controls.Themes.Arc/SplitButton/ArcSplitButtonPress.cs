@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls.Themes.Arc;
@@ -23,6 +24,9 @@ internal sealed class ArcSplitButtonPress
 
     public static readonly AttachedProperty<bool> IsEnabledProperty =
         AvaloniaProperty.RegisterAttached<ArcSplitButtonPress, SplitButton, bool>("IsEnabled");
+
+    public static readonly AttachedProperty<CacheMode?> MotionCacheProperty =
+        AvaloniaProperty.RegisterAttached<ArcSplitButtonPress, SplitButton, CacheMode?>("MotionCache");
 
     static ArcSplitButtonPress()
     {
@@ -42,6 +46,7 @@ internal sealed class ArcSplitButtonPress
 
     public static bool GetIsEnabled(SplitButton split) => split.GetValue(IsEnabledProperty);
     public static void SetIsEnabled(SplitButton split, bool value) => split.SetValue(IsEnabledProperty, value);
+    public static CacheMode? GetMotionCache(SplitButton split) => split.GetValue(MotionCacheProperty);
 
     private enum PressSource
     {
@@ -296,12 +301,24 @@ internal sealed class ArcSplitButtonPress
 
         private void Play(AbstractMotion motion, bool releasing)
         {
-            _token ??= new CancellationTokenSource();
+            if (_token is null)
+            {
+                _token = new CancellationTokenSource();
+                SetMotionCache(new BitmapCache());
+            }
+
             _releasing = releasing;
             _result = default;
             var run = ++_run;
             var task = motion.PlayAsync(_owner, _token.Token);
             _ = ObserveAsync(task, run);
+        }
+
+        private void SetMotionCache(CacheMode? cache)
+        {
+            _owner.SetValue(MotionCacheProperty, cache);
+            // Avalonia synchronizes changes to CacheMode when the visual is invalidated.
+            _primary?.GetVisualParent()?.InvalidateVisual();
         }
 
         private async Task ObserveAsync(Task<MotionResult> task, int run)
@@ -345,6 +362,7 @@ internal sealed class ArcSplitButtonPress
             {
                 token.Cancel();
                 token.Dispose();
+                SetMotionCache(null);
             }
 
             var result = _result;

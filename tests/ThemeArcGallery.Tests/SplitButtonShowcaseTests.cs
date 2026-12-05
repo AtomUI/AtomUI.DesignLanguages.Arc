@@ -80,6 +80,97 @@ public sealed class SplitButtonShowcaseTests
     }
 
     [AvaloniaFact]
+    public async Task LargeSolidSegmentsKeepAlignedEdgesDuringPressAndRelease()
+    {
+        using var scene = new GalleryScenario("split-button");
+        scene.Window.SetRenderScaling(2);
+        scene.Flush();
+        var split = Assert.Single(scene.Controls<SplitButton>(),
+            button => button.IsPrimaryButtonType && button.SizeType == CustomizableSizeType.Large);
+        var scroll = split.GetVisualAncestors().OfType<Avalonia.Controls.ScrollViewer>().First();
+        // Match the reported viewport: the Large solid preset starts at physical row 1061 at rest.
+        scroll.Offset = new Vector(0, split.TranslatePoint(default, scene.Window)!.Value.Y - 530.5);
+        scene.Flush();
+        var origin = split.TranslatePoint(default, scene.Window)!.Value;
+        Assert.Equal(530.5, origin.Y);
+
+        var primary = Part(split, "semantic-primary");
+        var secondary = Part(split, "semantic-secondary");
+        var layout = Assert.IsType<Grid>(primary.GetVisualParent());
+        var primaryBounds = primary.Bounds;
+        var secondaryBounds = secondary.Bounds;
+        var press = scene.Center(primary);
+        var anchor = scene.Center(secondary);
+        var visual = ElementComposition.GetElementVisual(split)!;
+        var scaling = scene.Window.RenderScaling;
+        var dividerLeft = DividerStroke(split).TranslatePoint(default, split)!.Value.X;
+        var clicks = 0;
+        split.Click += (_, _) => clicks++;
+        Assert.Null(layout.CacheMode);
+        using var restingPixels = CapturePixels(scene);
+        var restingEdges = AssertAlignedEdges(restingPixels);
+
+        scene.Window.MouseMove(press);
+        scene.Window.MouseDown(press, MouseButton.Left);
+        Assert.True(primary.IsPressed);
+        Assert.False(secondary.IsPressed);
+        await scene.Until(() => Math.Abs(visual.Scale.X - 0.97) < 0.0001);
+        await Task.Delay(ArcMotionPresets.Standard, TestContext.Current.CancellationToken);
+        var center = visual.CenterPoint;
+        var x = (int)Math.Floor((origin.X + center.X + (dividerLeft - center.X) * visual.Scale.X) * scaling);
+        using var pixels = CapturePixels(scene);
+        var pressedEdges = AssertAlignedEdges(pixels);
+        Assert.True(pressedEdges.Top > restingEdges.Top && pressedEdges.Bottom < restingEdges.Bottom);
+        foreach (var localY in new[] { 0.5, 12, split.Bounds.Height })
+        {
+            var y = (int)Math.Floor((origin.Y + center.Y + (localY - center.Y) * visual.Scale.Y) * scaling);
+            var colors = Enumerable.Range(x - 4, 12).Select(column => pixels.GetPixel(column, y).Red).ToArray();
+            // The neutral pressed surface and the divider have the same tone. Across the join, coverage
+            // should transition directly towards the darker arrow, including at the antialiased edges.
+            Assert.Equal(colors.OrderDescending().ToArray(), colors);
+        }
+        Assert.IsType<BitmapCache>(layout.CacheMode);
+        Assert.Equal(primaryBounds, primary.Bounds);
+        Assert.Equal(secondaryBounds, secondary.Bounds);
+
+        scene.Window.MouseUp(press, MouseButton.Left);
+        await Task.Delay(16, TestContext.Current.CancellationToken);
+        using var returningPixels = CapturePixels(scene);
+        AssertAlignedEdges(returningPixels);
+        await scene.Until(() => visual.Scale.X == 1 && layout.CacheMode is null);
+        using var releasedPixels = CapturePixels(scene);
+        Assert.Equal(restingEdges, AssertAlignedEdges(releasedPixels));
+        Assert.Equal(1, clicks);
+        Assert.Equal(anchor, scene.Center(secondary));
+        scene.Click(secondary);
+        await scene.Until(() => split.Flyout!.IsOpen);
+        Assert.Equal(anchor, scene.Center(secondary));
+        Assert.Equal(1, clicks);
+        scene.Press(PhysicalKey.Escape);
+        await scene.Until(() => !split.Flyout!.IsOpen && secondary.IsFocused);
+
+        (int Top, int Bottom) AssertAlignedEdges(SKBitmap frame)
+        {
+            var primaryEdges = ReadEdges(dividerLeft - 8);
+            Assert.Equal(primaryEdges, ReadEdges(dividerLeft + 8));
+            return primaryEdges;
+
+            (int Top, int Bottom) ReadEdges(double sampleX)
+            {
+                var column = (int)((origin.X + sampleX) * scaling);
+                var firstRow = (int)((origin.Y - 4) * scaling);
+                var lastRow = (int)((origin.Y + split.Bounds.Height + 4) * scaling);
+                var backdrop = frame.GetPixel(column, firstRow).Red;
+                var fill = frame.GetPixel(column, (int)((origin.Y + 8) * scaling)).Red;
+                var visibleEdge = backdrop - (backdrop - fill) * 0.05;
+                var covered = Enumerable.Range(firstRow, lastRow - firstRow + 1)
+                    .Where(row => frame.GetPixel(column, row).Red < visibleEdge);
+                return (covered.First(), covered.Last());
+            }
+        }
+    }
+
+    [AvaloniaFact]
     public async Task PressedDangerDividerKeepsOneDipOfVisualContrast()
     {
         using var scene = new GalleryScenario("split-button");

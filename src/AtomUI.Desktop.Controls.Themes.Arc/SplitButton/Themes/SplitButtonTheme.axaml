@@ -86,6 +86,11 @@
         <Style Selector="^[IsPrimaryButtonType=True] /template/ Border#PART_SeparatorSpace">
             <Setter Property="IsVisible" Value="True" />
         </Style>
+        <Style Selector="^[IsPrimaryButtonType=True] /template/ Grid#PART_MainLayout">
+            <!-- Composite both segments and the inset divider before applying the fractional press scale. -->
+            <Setter Property="CacheMode"
+                    Value="{TemplateBinding (arc:ArcSplitButtonPress.MotionCache)}" />
+        </Style>
         <Style Selector="^[IsPrimaryButtonType=True]:not(:disabled) /template/ Border#PART_SeparatorBacking">
             <Setter Property="IsVisible" Value="True" />
         </Style>
